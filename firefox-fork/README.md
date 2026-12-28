@@ -37,7 +37,13 @@ The GitHub release packages the browser as one download per platform:
 `prizm-browser-linux-x64.run` self-extracts into the user's local data directory,
 and `prizm-browser-windows-x64.exe` embeds the Firefox bundle and extracts it to
 the user's Local AppData on first launch. The Linux launcher requires `tar` and
-the host libraries Firefox normally needs.
+the host libraries Firefox normally needs. On Linux, mark the download executable
+before launching it:
+
+```bash
+chmod +x prizm-browser-linux-x64.run
+./prizm-browser-linux-x64.run
+```
 
 ## 2. Firefox source build / artifact build (Linux/WSL)
 
