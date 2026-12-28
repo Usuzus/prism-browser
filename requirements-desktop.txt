@@ -1,0 +1,5 @@
+# Optional dependencies for the full Chromium/WebEngine desktop browser:
+#   pip install -r requirements-desktop.txt
+#   python3 -m prism desktop
+PyQt6>=6.6
+PyQt6-WebEngine>=6.6

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>New Tab — Prism</title>
+  <link rel="stylesheet" href="newtab.css" />
+</head>
+<body class="bg-aurora">
+  <main class="wrap">
+    <div id="clock" class="clock">00:00</div>
+    <div class="greeting">Prism Browser · Powered by Firefox (Gecko)</div>
+
+    <form id="search-form" class="search-box">
+      <span class="search-logo">◈</span>
+      <input id="search-input" type="text" placeholder="Search the web or enter URL..." autofocus />
+      <button type="submit">Go</button>
+    </form>
+
+    <div class="stats">
+      <span class="pill">🛡 Blocked <strong id="blocked-total">0</strong></span>
+      <span class="pill">Rules <strong id="rule-count">0</strong></span>
+      <span class="pill">Engine <strong>Gecko (Firefox)</strong></span>
+    </div>
+
+    <div id="shortcuts" class="grid"></div>
+
+    <div class="themes">
+      <button class="bg-btn" data-bg="aurora">Aurora</button>
+      <button class="bg-btn" data-bg="midnight">Midnight</button>
+      <button class="bg-btn" data-bg="sunset">Sunset</button>
+      <button class="bg-btn" data-bg="forest">Forest</button>
+    </div>
+  </main>
+  <script src="newtab.js"></script>
+</body>
+</html>

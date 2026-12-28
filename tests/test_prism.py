@@ -1,0 +1,313 @@
+"""Comprehensive unit and integration tests for Prism Browser."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import threading
+import unittest
+import urllib.request
+from pathlib import Path
+
+from prism.core.blocker import AdBlocker
+from prism.core.css_engine import build_style_tree, compute_specificity, matches_selector, parse_color, parse_css
+from prism.core.fetcher import Fetcher, resolve_input
+from prism.core.html_parser import parse_html
+from prism.core.layout import compute_layout
+from prism.core.painter import build_display_list, render_svg, render_text
+from prism.core.storage import ProfileStore
+from prism.desktop import detect_backend
+from prism.engine import PrismEngine
+from prism.tui import dump_page
+from prism.web_server import create_server, rewrite_html_for_proxy
+
+
+class TestHTMLParser(unittest.TestCase):
+    def test_parses_nested_void_entities_and_raw_text(self) -> None:
+        html = """<!DOCTYPE html>
+        <html>
+          <head><title>Hello &amp; World</title><style>p { color: red; }</style></head>
+          <body>
+            <!-- comment -->
+            <div id="main" class="card hero">
+              <h1>Title</h1>
+              <p>First<br>Second <a href="https://example.com">Link &lt;1&gt;</a></p>
+              <p>Auto-closed previous p
+              <div>After p</div>
+              <script>if (1 < 2) { console.log("ok"); }</script>
+            </div>
+          </body>
+        </html>"""
+        doc, warnings = parse_html(html)
+        self.assertEqual(doc.get_title(), "Hello & World")
+        self.assertEqual(len(doc.extract_styles()), 1)
+        links = doc.extract_links()
+        self.assertEqual(links[0]["href"], "https://example.com")
+        self.assertEqual(links[0]["text"], "Link <1>")
+        main = doc.query_selector("#main.hero")
+        self.assertIsNotNone(main)
+        assert main is not None
+        self.assertEqual(main.tag, "div")
+        self.assertEqual(len(doc.query_selector_all("p")), 2)
+        self.assertIsInstance(warnings, list)
+
+
+class TestCSSEngine(unittest.TestCase):
+    def test_specificity_cascade_and_shorthand(self) -> None:
+        doc, _ = parse_html('<div id="app" class="wrap"><p class="lead">Hello</p></div>')
+        css = """
+        p { color: blue; margin: 10px 20px; }
+        .wrap p.lead { color: #10b981; padding: 4px; }
+        #app > p { font-weight: bold; border: 2px solid #6366f1; }
+        """
+        styled_root, rules, style_map = build_style_tree(doc, [css], theme="dark")
+        self.assertEqual(len(rules), 3)
+        p = doc.query_selector("p.lead")
+        assert p is not None
+        st = style_map[p.node_id]
+        self.assertEqual(st.get("color"), "#10b981")
+        self.assertEqual(st.get("font-weight"), "bold")
+        self.assertEqual(st.get("margin-top"), "10px")
+        self.assertEqual(st.get("margin-right"), "20px")
+        self.assertEqual(st.get("border-top-width"), "2px")
+        self.assertGreater(compute_specificity("#id .cls p"), compute_specificity(".cls p"))
+        self.assertEqual(parse_color("#f0a"), "#ff00aa")
+        self.assertEqual(parse_color("rgb(16, 185, 129)"), "#10b981")
+        self.assertTrue(matches_selector(p, "#app > p.lead"))
+
+    def test_inline_style_and_important(self) -> None:
+        doc, _ = parse_html('<p class="x" style="color: red;">Hi</p>')
+        _, _, style_map = build_style_tree(doc, [".x { color: blue !important; }"])
+        p = doc.query_selector("p")
+        assert p is not None
+        self.assertEqual(style_map[p.node_id].get("color"), "#3b82f6")
+
+
+class TestLayoutAndPainter(unittest.TestCase):
+    def test_layout_display_svg_and_text(self) -> None:
+        html = """<html><head><title>Demo</title><style>.box { padding: 12px; margin: 10px; border: 1px solid #fff; }</style></head>
+        <body><div class="box"><h1>Heading</h1><p>Paragraph with <a href="prism://welcome">a link</a>.</p>
+        <ul><li>One</li><li>Two</li></ul><pre>print(42)</pre></div></body></html>"""
+        doc, _ = parse_html(html)
+        styled, _, _ = build_style_tree(doc, doc.extract_styles(), theme="dark")
+        layout, box_map = compute_layout(styled, viewport_width=640.0)
+        self.assertGreater(layout.content.height, 80.0)
+        self.assertTrue(len(box_map) >= 4)
+
+        cmds = build_display_list(layout)
+        self.assertTrue(any(c.kind == "rect" for c in cmds))
+        self.assertTrue(any(c.kind == "text" and c.data.get("href") == "prism://welcome" for c in cmds))
+
+        svg = render_svg(layout)
+        self.assertTrue(svg.startswith("<svg"))
+        self.assertIn("Heading", svg)
+
+        txt, links = render_text(doc, width=70, ansi=False)
+        self.assertIn("HEADING", txt)
+        self.assertIn("• One", txt)
+        self.assertEqual(links[0]["href"], "prism://welcome")
+
+    def test_hidden_inputs_light_bg_contrast_and_rtl(self) -> None:
+        html = """<html><head><style>body { background-color: #ffffff; }</style></head>
+        <body>
+          <input type="hidden" name="ie" value="ISO-8859-1">
+          <p dir="rtl">تسجيل الدخول</p>
+          <table><tr><td>Cell</td></tr></table>
+        </body></html>"""
+        doc, _ = parse_html(html)
+        styled, _, style_map = build_style_tree(doc, doc.extract_styles(), theme="dark")
+        layout, _ = compute_layout(styled, viewport_width=640.0)
+        cmds = build_display_list(layout)
+        # Hidden input must never be painted
+        self.assertFalse(any(c.kind == "text" and c.data.get("text") == "ISO-8859-1" for c in cmds))
+        # Dark theme auto-switches to dark readable text on white author background
+        p = doc.query_selector("p")
+        assert p is not None
+        self.assertEqual(style_map[p.node_id].get("color"), "#1e293b")
+        # RTL: first word ("تسجيل") is placed to the RIGHT of second word ("الدخول")
+        t1 = next(c for c in cmds if c.kind == "text" and c.data.get("text") == "تسجيل")
+        t2 = next(c for c in cmds if c.kind == "text" and c.data.get("text") == "الدخول")
+        self.assertGreater(t1.data["x"], t2.data["x"])
+
+
+class TestBlockerAndStorage(unittest.TestCase):
+    def test_storage_persistence_and_incognito_isolation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "profile.db"
+            store = ProfileStore(db_path=db_path)
+            inc = ProfileStore(incognito=True, seed_from=store)
+            store.record_history("Main Site", "https://example.com")
+            inc.record_history("Secret Site", "https://secret.example")
+            self.assertEqual(len(store.list_history()), 1)
+            self.assertEqual(len(inc.list_history()), 1)
+            self.assertFalse(any(h["url"] == "https://secret.example" for h in store.list_history()))
+            # Bookmark toggle
+            res1 = store.toggle_bookmark("Docs", "https://docs.example")
+            self.assertTrue(res1["bookmarked"])
+            res2 = store.toggle_bookmark("Docs", "https://docs.example")
+            self.assertFalse(res2["bookmarked"])
+            # Custom rule + shortcut
+            rule = store.add_custom_block_rule("||evil-ads.test^")
+            self.assertTrue(rule["enabled"])
+            sc = store.add_shortcut("Test", "https://test.example", "T", "#10b981")
+            self.assertTrue(store.delete_shortcut(sc["id"]))
+            store.close()
+            inc.close()
+
+    def test_adblocker_rules_allowlist_and_html_sanitize(self) -> None:
+        store = ProfileStore(incognito=True)
+        blocker = AdBlocker(store)
+        self.assertTrue(blocker.should_block("https://doubleclick.net/ad.js", record=True).blocked)
+        cleaned, removed = blocker.strip_tracking_params("https://example.com/?a=1&utm_source=x&fbclid=y")
+        self.assertEqual(cleaned, "https://example.com/?a=1")
+        self.assertEqual(set(removed), {"utm_source", "fbclid"})
+
+        html = '<script src="https://www.google-analytics.com/analytics.js"></script><div class="ad-banner">Buy!</div><p>Safe</p>'
+        out, items = blocker.sanitize_html(html, "https://news.example", page_host="news.example")
+        self.assertIn("Safe", out)
+        self.assertNotIn("Buy!", out)
+        self.assertEqual(len(items), 2)
+
+        store.set_allowlisted("news.example", True)
+        blocker.reload()
+        self.assertFalse(blocker.should_block("https://doubleclick.net/ad.js", page_host="news.example").blocked)
+        store.close()
+
+
+class TestFetcherAndEngine(unittest.TestCase):
+    def test_resolve_input_and_engine_demo(self) -> None:
+        self.assertEqual(resolve_input(""), "prism://newtab")
+        self.assertEqual(resolve_input("example.com"), "https://example.com")
+        self.assertEqual(resolve_input("localhost:8080/test"), "http://localhost:8080/test")
+        self.assertIn("duckduckgo.com", resolve_input("python browser engine"))
+        self.assertEqual(resolve_input("about:history"), "prism://history")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = ProfileStore(incognito=True)
+            store.update_settings({"downloads_dir": tmp})
+            engine = PrismEngine(store=store)
+            page = engine.load("prism://engine-demo", viewport_width=860, record_history=True)
+            self.assertEqual(page.status, 200)
+            self.assertIn("Prism Engine", page.title)
+            self.assertGreaterEqual(len(page.blocked_items), 2)  # simulated ads/trackers blocked!
+            self.assertGreater(len(page.display_list), 20)
+            dl = engine.fetcher.download("prism://welcome")
+            self.assertEqual(dl["status"], "completed")
+            self.assertTrue(Path(dl["path"]).is_file())
+            store.close()
+
+    def test_data_url_and_file_url(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "hello.html"
+            f.write_text("<html><head><title>Local</title></head><body><h1>Hi Local</h1></body></html>", encoding="utf-8")
+            store = ProfileStore(incognito=True)
+            engine = PrismEngine(store=store)
+            p_data = engine.load("data:text/html,<h1>Inline</h1>")
+            self.assertIn("Inline", p_data.dom.inner_text())
+            p_file = engine.load(f.as_uri())
+            self.assertEqual(p_file.title, "Local")
+            store.close()
+
+    def test_tui_dump_and_desktop_detect(self) -> None:
+        out = dump_page("prism://engine-demo", width=80, ansi=False, incognito=True)
+        self.assertIn("PRISM ENGINE SHOWCASE", out)
+        self.assertIn("─── Links ───", out)
+        self.assertIsInstance(detect_backend(), str)
+
+    def test_firefox_profile_and_xpi_packaging(self) -> None:
+        import zipfile
+        from prism.firefox_launcher import EXTENSION_ID, package_extension, prepare_profile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            xpi = package_extension(Path(tmp) / "test.xpi")
+            self.assertTrue(xpi.is_file())
+            with zipfile.ZipFile(xpi) as zf:
+                names = set(zf.namelist())
+                self.assertIn("manifest.json", names)
+                self.assertIn("background.js", names)
+                self.assertIn("newtab.html", names)
+                self.assertIn("popup.html", names)
+                manifest = json.loads(zf.read("manifest.json"))
+                self.assertEqual(manifest["browser_specific_settings"]["gecko"]["id"], EXTENSION_ID)
+
+            prof = prepare_profile(Path(tmp) / "ff-profile")
+            self.assertTrue((prof / "user.js").is_file())
+            self.assertTrue((prof / "chrome" / "userChrome.css").is_file())
+            self.assertTrue((prof / "chrome" / "userContent.css").is_file())
+            self.assertTrue((prof / "extensions" / f"{EXTENSION_ID}.xpi").is_file())
+
+
+class TestWebServerAPI(unittest.TestCase):
+    def test_live_http_api_and_proxy_rewrite(self) -> None:
+        rewritten = rewrite_html_for_proxy(
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'">'
+            '<a href="/next">Next</a><img src="/logo.png" srcset="/logo2.png 2x">'
+            '<style>.x{background:url(/bg.png)}</style>',
+            "https://example.com/dir/",
+        )
+        self.assertNotIn("Content-Security-Policy", rewritten)
+        self.assertIn("/api/proxy?url=https%3A%2F%2Fexample.com%2Fnext", rewritten)
+        self.assertIn('src="https://example.com/logo.png"', rewritten)
+        self.assertIn('srcset="https://example.com/logo2.png 2x"', rewritten)
+        self.assertIn("url(https://example.com/bg.png)", rewritten)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            server, ctx = create_server(host="127.0.0.1", port=0, db_path=Path(tmp) / "web.db")
+            port = server.server_address[1]
+            t = threading.Thread(target=server.serve_forever, daemon=True)
+            t.start()
+            base = f"http://127.0.0.1:{port}"
+            try:
+                # Static UI loads
+                with urllib.request.urlopen(f"{base}/") as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertIn(b"Prism Browser", r.read())
+
+                # Health + bootstrap
+                health = json.loads(urllib.request.urlopen(f"{base}/api/health").read())
+                self.assertTrue(health["ok"])
+                boot = json.loads(urllib.request.urlopen(f"{base}/api/bootstrap").read())
+                self.assertIn("settings", boot)
+
+                # Engine load
+                loaded = json.loads(urllib.request.urlopen(f"{base}/api/engine/load?url=prism%3A%2F%2Fengine-demo&width=820").read())
+                self.assertEqual(loaded["status"], 200)
+                self.assertGreaterEqual(len(loaded["blocked_items"]), 2)
+
+                # Incognito history isolation over API
+                req_inc = urllib.request.Request(
+                    f"{base}/api/engine/load?url=prism%3A%2F%2Fwelcome&incognito=1&record=1"
+                )
+                urllib.request.urlopen(req_inc).read()
+                hist_main = json.loads(urllib.request.urlopen(f"{base}/api/history").read())["history"]
+                hist_inc = json.loads(urllib.request.urlopen(f"{base}/api/history?incognito=1").read())["history"]
+                self.assertFalse(any(h["url"] == "prism://welcome" for h in hist_main))
+                self.assertTrue(any(h["url"] == "prism://welcome" for h in hist_inc))
+
+                # Sandbox render HTML
+                req_sb = urllib.request.Request(
+                    f"{base}/api/engine/render-html",
+                    data=json.dumps({"html": "<h1>Sandbox Test</h1>", "width": 600}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                sb = json.loads(urllib.request.urlopen(req_sb).read())
+                self.assertEqual(sb["title"], "Sandbox Test")
+
+                # SVG endpoint
+                with urllib.request.urlopen(f"{base}/api/engine/svg?url=prism%3A%2F%2Fengine-demo") as r:
+                    self.assertIn("image/svg+xml", r.headers.get("Content-Type", ""))
+                    self.assertIn(b"<svg", r.read())
+
+                # Proxy internal page
+                with urllib.request.urlopen(f"{base}/api/proxy?url=prism%3A%2F%2Fwelcome") as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertIn(b"prism-proxy-loaded", r.read())
+            finally:
+                server.shutdown()
+                server.server_close()
+                ctx.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

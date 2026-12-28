@@ -1,0 +1,13 @@
+/* Prism Browser — Custom Firefox (Gecko) userContent.css */
+
+@-moz-document url("about:blank"), url("about:home"), url("about:newtab") {
+  body {
+    background-color: #0b1020 !important;
+    color: #e6ebf5 !important;
+  }
+}
+
+:root {
+  scrollbar-color: #364166 #0f1320;
+  scrollbar-width: thin;
+}

@@ -1,0 +1,8 @@
+[project]
+name = "prism-browser"
+version = "1.0.0"
+description = "A multi-mode browser suite: Web UI, Desktop Launcher, Terminal TUI, and From-Scratch Engine (zero external dependencies)."
+requires-python = ">=3.11"
+
+[project.scripts]
+prism-browser = "prism.__main__:main"

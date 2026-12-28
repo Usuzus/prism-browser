@@ -1,0 +1,94 @@
+# Prism Browser with a real Firefox (Gecko) engine
+
+This directory builds or repackages **Firefox/Gecko**, not Chromium. There are two
+distinct products; the workflow names them explicitly.
+
+## 1. Portable ESR bundle (recommended for cloud/low-spec builds)
+
+`package-prebuilt.sh` and `package-prebuilt.ps1` download Mozilla's Firefox ESR
+binary and add Prism policies, an isolated profile, the Prism theme, and
+`prism-shield.xpi`. This is a **portable repack of Firefox ESR**, not a compiled
+custom fork and not a Chromium browser.
+
+```bash
+# From the repository root on Linux/WSL
+python3 -m prism firefox --pack
+./firefox-fork/package-prebuilt.sh --download --channel esr
+./firefox-fork/dist/PrismBrowser/launch-prism.sh
+```
+
+On Windows, run the same steps in PowerShell:
+
+```powershell
+python -m prism firefox --pack
+./firefox-fork/package-prebuilt.ps1 -Download -Channel esr
+./firefox-fork/dist/PrismBrowser/launch-prism.bat
+```
+
+The Windows installer is extracted with 7-Zip; its `core\` directory contains
+the portable `firefox.exe` files. Install 7-Zip if it is not already available.
+
+On minimal Ubuntu/WSL installations, Firefox may also need its ALSA runtime
+library (`libasound2t64` on Ubuntu 24.04, or `libasound2` on older releases).
+Install the distribution's Firefox runtime dependencies if the binary reports a
+missing `libasound.so.2`; the portable archive does not bundle that system library.
+
+## 2. Firefox source build / artifact build (Linux/WSL)
+
+`build.sh` clones `mozilla-firefox/firefox`, overlays Prism branding, and runs
+`mach build` and `mach package`. The default source branch is `esr153`.
+
+```bash
+# Full Gecko build; requires a large disk and toolchain
+./firefox-fork/build.sh
+
+# Artifact build for JS/HTML/CSS and branding changes
+PRISM_FF_BRANCH=esr153 ./firefox-fork/build.sh --artifact
+```
+
+Artifact builds download matching prebuilt C++/Rust components. They cannot
+change compiled C, C++, or Rust source. A full build is required for those
+changes. The resulting portable directory is
+`firefox-fork/firefox-source/obj-prism/dist/bin`, with
+`launch-prism.sh` inside it.
+
+A fully compiled custom **Windows** fork is not implemented by the current
+workflow. The Windows GitHub artifact is the portable ESR zip described above.
+
+## Unsigned `prism-shield.xpi`: release vs ESR vs fork
+
+| Firefox build | What Prism must do |
+| --- | --- |
+| Stock Release or Beta | Use a Mozilla/AMO-signed XPI. The preference `xpinstall.signatures.required=false` is not a supported workaround. |
+| Firefox ESR | The bundled unsigned development XPI is supported when `xpinstall.signatures.required` is false. The prebuilt scripts use ESR by default and install that preference in the Prism profile/default prefs. |
+| Nightly, Developer Edition, or an explicitly unbranded fork | Unsigned development extensions can be supported, depending on the build configuration. |
+| Non-ESR Release/Beta source fork | Use a signed XPI, or explicitly set `PRISM_ALLOW_UNSIGNED=1` for a private development fork. The latter disables signing enforcement and is a security trade-off. |
+
+For a release-channel portable repack, provide an AMO-signed self-distributed
+XPI explicitly:
+
+```bash
+./firefox-fork/package-prebuilt.sh --download --channel release --xpi /path/to/signed.xpi
+```
+
+```powershell
+./firefox-fork/package-prebuilt.ps1 -Download -Channel release -XpiPath "C:\path\signed.xpi"
+```
+
+The scripts check for XPI signature metadata before allowing a release repack;
+they do not replace Mozilla's cryptographic signing/review process. For a
+source build, `PRISM_XPI` can select a signed XPI. Otherwise an unsigned XPI is
+accepted only for ESR/Nightly builds or with the explicit override above.
+
+## GitHub Actions
+
+Open **Actions → Build Prism Browser (Firefox/Gecko Fork) → Run workflow**:
+
+- `mode: prebuilt` builds portable ESR bundles for Linux and Windows.
+- `mode: artifact` builds the Linux source/artifact fork; the Windows job still
+  builds the portable ESR zip.
+- Download `prism-browser-windows-x64.zip` from the completed workflow run.
+  Extract it and run `launch-prism.bat`.
+
+The extension is packaged by `python3 -m prism firefox --pack` (or `python` on
+Windows) before either build path runs.

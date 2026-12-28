@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="indigo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism Browser</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="browser-shell" class="browser-shell">
+    <!-- Tab Strip -->
+    <header class="tab-strip">
+      <div class="window-brand" title="Prism Browser">
+        <span class="prism-logo">◈</span>
+        <span class="brand-text">Prism</span>
+      </div>
+      <div id="tabs-container" class="tabs-container"></div>
+      <button id="btn-new-tab" class="tab-action-btn" title="New Tab (Ctrl+T)">+</button>
+      <button id="btn-new-incognito" class="tab-action-btn incognito-btn" title="New Incognito Tab (Ctrl+Shift+N)">🕶</button>
+      <div class="tab-strip-spacer"></div>
+      <button id="btn-theme" class="tab-action-btn" title="Toggle Dark/Light Theme">◐</button>
+      <button id="btn-devtools-top" class="tab-action-btn" title="Toggle DevTools (F12)">&lt;/&gt;</button>
+    </header>
+
+    <!-- Navigation Toolbar -->
+    <nav class="nav-bar">
+      <div class="nav-buttons">
+        <button id="btn-back" class="icon-btn" title="Back (Alt+Left)">←</button>
+        <button id="btn-forward" class="icon-btn" title="Forward (Alt+Right)">→</button>
+        <button id="btn-reload" class="icon-btn" title="Reload (Ctrl+R)">↻</button>
+        <button id="btn-home" class="icon-btn" title="New Tab">⌂</button>
+      </div>
+
+      <div class="omnibox-wrap">
+        <span id="security-badge" class="security-badge" title="Page status">◈</span>
+        <input
+          id="omnibox"
+          class="omnibox"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Search or enter address (try prism://engine-demo or example.com)"
+        />
+        <span id="incognito-pill" class="incognito-pill hidden">Incognito</span>
+        <button id="btn-bookmark" class="omni-btn" title="Bookmark this page (Ctrl+D)">☆</button>
+        <button id="btn-shield" class="omni-btn shield-btn" title="Prism Shield (Ad & Tracker Blocker)">
+          <span>🛡</span><span id="shield-count" class="shield-count">0</span>
+        </button>
+        <div id="omnibox-suggestions" class="omnibox-suggestions hidden"></div>
+        <div id="shield-popover" class="shield-popover hidden"></div>
+      </div>
+
+      <div class="mode-switch" title="Rendering Mode">
+        <button class="mode-btn" data-mode="engine" title="From-scratch Prism Engine (Canvas)">Engine</button>
+        <button class="mode-btn active" data-mode="proxy" title="Full HTML Proxy (iframe)">Proxy</button>
+        <button class="mode-btn" data-mode="sandbox" title="Live HTML/CSS Sandbox">Sandbox</button>
+      </div>
+
+      <div class="utility-buttons">
+        <button id="btn-download-page" class="icon-btn" title="Download current page">↓</button>
+        <button id="btn-history" class="icon-btn" title="History (Ctrl+H)">◷</button>
+        <button id="btn-bookmarks-page" class="icon-btn" title="Bookmarks">★</button>
+        <button id="btn-downloads" class="icon-btn" title="Downloads (Ctrl+J)">⇩</button>
+        <button id="btn-settings" class="icon-btn" title="Settings">⚙</button>
+      </div>
+    </nav>
+
+    <!-- Bookmarks Bar -->
+    <div id="bookmarks-bar" class="bookmarks-bar"></div>
+
+    <!-- Main Viewport + Optional DevTools -->
+    <main id="workspace" class="workspace">
+      <div id="viewport" class="viewport">
+        <!-- New Tab View -->
+        <section id="view-newtab" class="view-panel hidden"></section>
+
+        <!-- Custom Internal Management View -->
+        <section id="view-internal" class="view-panel hidden"></section>
+
+        <!-- From-Scratch Engine Canvas View -->
+        <section id="view-engine" class="view-panel engine-view hidden">
+          <div id="engine-canvas-wrap" class="engine-canvas-wrap">
+            <canvas id="engine-canvas"></canvas>
+            <div id="engine-link-tooltip" class="link-tooltip hidden"></div>
+          </div>
+          <div id="engine-status-strip" class="engine-status-strip"></div>
+        </section>
+
+        <!-- Proxy iframe View -->
+        <section id="view-proxy" class="view-panel proxy-view hidden">
+          <iframe id="proxy-frame" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+        </section>
+
+        <!-- Live Sandbox View -->
+        <section id="view-sandbox" class="view-panel sandbox-view hidden">
+          <div class="sandbox-split">
+            <div class="sandbox-editor-pane">
+              <div class="pane-header">
+                <span>Live HTML / CSS Source</span>
+                <div class="pane-actions">
+                  <button id="btn-sandbox-run" class="pill-btn primary">Render</button>
+                  <button id="btn-sandbox-preset" class="pill-btn">Load Sample</button>
+                </div>
+              </div>
+              <textarea id="sandbox-editor" spellcheck="false"></textarea>
+            </div>
+            <div class="sandbox-preview-pane">
+              <div class="pane-header">
+                <span>PrismEngine Live Canvas Output</span>
+                <span id="sandbox-metrics" class="muted"></span>
+              </div>
+              <div class="engine-canvas-wrap">
+                <canvas id="sandbox-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Resizable DevTools Drawer -->
+      <aside id="devtools" class="devtools hidden">
+        <div id="devtools-resizer" class="devtools-resizer"></div>
+        <div class="devtools-tabs">
+          <button class="dt-tab active" data-dt="elements">Elements</button>
+          <button class="dt-tab" data-dt="source">Source</button>
+          <button class="dt-tab" data-dt="css">CSS</button>
+          <button class="dt-tab" data-dt="network">Network</button>
+          <button class="dt-tab" data-dt="layout">Layout</button>
+          <button class="dt-tab" data-dt="console">Console</button>
+          <div class="dt-spacer"></div>
+          <label class="dt-overlay-toggle" title="Highlight layout boxes on Engine Canvas">
+            <input type="checkbox" id="toggle-box-overlay" /> Box Overlay
+          </label>
+          <button id="btn-close-devtools" class="icon-btn small" title="Close DevTools">✕</button>
+        </div>
+        <div id="devtools-body" class="devtools-body"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

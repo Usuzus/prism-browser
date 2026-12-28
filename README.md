@@ -1,0 +1,79 @@
+# Prism Browser
+
+A zero-dependency, multi-mode browser suite written in pure Python 3 + vanilla HTML/CSS/JS that brings together **all four browser experiences** and **every major browser feature** on top of one shared core.
+
+## What's Included
+
+1. **Web-Based Browser UI** (`python3 -m prism web`)
+   - Multi-tab bar, incognito tabs (violet theme, in-memory SQLite + ephemeral cookies), navigation toolbar, omnibox with history/bookmark autocomplete, bookmarks bar
+   - **Three render modes per tab**:
+     - **Engine** — renders pages with Prism's own from-scratch HTML/CSS/layout engine directly onto an HTML5 `<canvas>` with clickable links and hover tooltips
+     - **Proxy** — loads real websites through the local ad/tracker-stripping HTTP proxy inside an iframe
+     - **Sandbox** — live split HTML/CSS editor wired straight into `PrismEngine`
+   - Full **DevTools Drawer** (`F12`): Elements + Computed Styles + Box Model diagram, Source, CSS Rules, Network/Blocked Requests, Layout Box Overlay + Display List, and interactive Console
+   - Built-in interactive pages: New Tab (clock, greeting, background presets, pinned shortcuts, stats), Bookmarks, History, Downloads, Prism Shield (ad/tracker blocker + custom rules + allowlist), Settings (dark/light themes + 6 accents), and Help
+
+2. **From-Scratch Browser Engine** (`python3 -m prism engine <url>`)
+   - `prism/core/html_parser.py` — custom HTML tokenizer, void/raw-text handling, auto-closing, entity decoding, DOM tree, selector queries
+   - `prism/core/css_engine.py` — CSS parser, selectors (tag, `.class`, `#id`, `*`, `[attr]`, descendant, `>`, `+`, pseudo-classes), specificity cascade, shorthand expansion, inheritance, dark/light UA stylesheets
+   - `prism/core/layout.py` — box model (`margin`, `border`, `padding`, `content`), word wrapping, alignment, lists, flex rows, widgets, image placeholders, link hit rects
+   - `prism/core/painter.py` — multi-target painter exporting **DisplayList** (Canvas/Tkinter), **SVG**, and **ANSI/text** with numbered links
+
+3. **Terminal / Text-Based Browser (TUI)** (`python3 -m prism tui [url]`)
+   - Full interactive `curses` UI with tabs, incognito tabs, URL bar, back/forward/reload, numbered links, scrolling, bookmarks, history, downloads, ad-blocker toggle, raw HTML source view, engine inspector, dark/light theme, and help overlay (`?`)
+   - Non-interactive dump mode: `python3 -m prism tui prism://engine-demo --dump`
+
+4. **Desktop Browser App Launcher** (`python3 -m prism desktop`)
+   - Auto-detects the best backend on your machine:
+     1. Native **PyQt6 / PySide6 WebEngine** (Chromium-based)
+     2. Native **Tkinter Canvas** powered by `PrismEngine`
+     3. Standalone **Firefox / Chromium / Chrome app window**
+     4. Clear headless guidance if `$DISPLAY` is unset
+
+## Quick Start
+
+```bash
+# 1. Launch the Web Browser UI (default)
+python3 -m prism web --port 8765
+
+# 2. Launch the Terminal TUI browser
+python3 -m prism tui prism://engine-demo
+
+# 3. Inspect the from-scratch engine pipeline
+python3 -m prism engine prism://engine-demo --dump summary
+python3 -m prism engine prism://engine-demo --dump text
+python3 -m prism engine prism://engine-demo --dump svg -o demo.svg
+python3 -m prism engine prism://engine-demo --dump dom
+python3 -m prism engine prism://engine-demo --dump css
+python3 -m prism engine prism://engine-demo --dump layout
+
+# 4. Launch Desktop Browser (or check detected backend)
+python3 -m prism desktop --check
+python3 -m prism desktop
+```
+
+## Features
+
+- Multi-tab browsing + back/forward/reload/home
+- Persistent SQLite bookmarks, history, downloads, settings, shortcuts, custom block rules & allowlist (`~/.prism-browser/profile.db`)
+- True **Incognito / Private mode** (in-memory database + isolated cookie jar — leaves zero trace on disk)
+- **Prism Shield** ad & tracker blocker (domain/pattern/allow rules, cosmetic ad-banner hiding, UTM/fbclid tracking-param stripping)
+- Download manager with progress status, file size, safe filename sanitization, and collision handling
+- DevTools / View Source / Box Model visualizer
+- Dark & Light themes, 6 accent colors, and customizable New Tab page
+
+## Run Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## Firefox / Gecko Browser
+
+The standalone Gecko path uses real Firefox, not Chromium. The recommended
+cloud build is a portable Firefox ESR repack with Prism's isolated profile,
+policies, theme, and Prism Shield extension. Stock Firefox Release/Beta requires
+an AMO-signed XPI; ESR supports the bundled unsigned development XPI with the
+signature preference disabled. See [firefox-fork/README.md](firefox-fork/README.md)
+for the Linux/Windows commands, source-build mode, signing rules, and GitHub
+Actions artifact instructions.

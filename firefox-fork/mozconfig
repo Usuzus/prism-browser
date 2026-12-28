@@ -1,0 +1,33 @@
+# Prism Browser — mozconfig for building from Firefox (Gecko) source
+# Based on real Mozilla Firefox / mozilla-central ./mach build flags.
+
+ac_add_options --enable-application=browser
+ac_add_options --enable-release
+ac_add_options --enable-optimize
+
+# Custom Prism Browser identity
+mk_add_options MOZ_APP_DISPLAYNAME="Prism Browser"
+export MOZ_APP_DISPLAYNAME="Prism Browser"
+# MOZ_APP_BASENAME controls the application/profile identity. build.sh
+# detects whether this Firefox branch names the executable prism or firefox.
+ac_add_options --with-app-basename=PrismBrowser
+ac_add_options --with-branding=browser/branding/prism
+
+# Disable Mozilla telemetry, crash reporting, and updater
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-tests
+ac_add_options --disable-debug
+ac_add_options --disable-default-browser-agent
+ac_add_options --without-wasm-sandboxed-libraries
+
+# Enable modern media/graphics
+ac_add_options --enable-av1
+ac_add_options --enable-webrtc
+
+# Uncomment for faster UI-only builds (downloads prebuilt Gecko C++ binaries):
+# ac_add_options --enable-artifact-builds
+
+# Parallelism
+mk_add_options MOZ_MAKE_FLAGS="-j$(nproc 2>/dev/null || echo 4)"
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-prism

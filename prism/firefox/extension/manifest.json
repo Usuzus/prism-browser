@@ -1,0 +1,37 @@
+{
+  "manifest_version": 2,
+  "name": "Prism Browser Companion & Shield",
+  "version": "1.0.0",
+  "description": "Prism's custom New Tab page and ad/tracker blocker built natively for Firefox (Gecko).",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "prism-shield@prism-browser.local",
+      "strict_min_version": "109.0"
+    }
+  },
+  "icons": {
+    "48": "icons/prism.svg",
+    "96": "icons/prism.svg"
+  },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>",
+    "storage",
+    "tabs",
+    "search",
+    "bookmarks",
+    "history"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "browser_action": {
+    "default_icon": "icons/prism.svg",
+    "default_title": "Prism Shield",
+    "default_popup": "popup.html"
+  }
+}

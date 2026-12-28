@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Local browser profile & downloads
+.prism-browser/
+downloads/
+*.db
+
+# Firefox fork build outputs
+firefox-fork/firefox-source/
+firefox-fork/dist/
+firefox-fork/*.tar.gz
+firefox-fork/*.zip
+prism/firefox/profile-ready/
+prism-browser-linux-x64.tar.gz
+prism-browser-windows-x64.zip

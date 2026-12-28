@@ -1,0 +1,97 @@
+/* Prism Browser — Custom Firefox (Gecko) userChrome.css Theme */
+
+:root {
+  --prism-bg: #0f1320;
+  --prism-bar: #161b2e;
+  --prism-input: #0c0f1a;
+  --prism-border: #262e49;
+  --prism-accent: #6366f1;
+  --prism-accent-soft: rgba(99, 102, 241, 0.22);
+  --prism-text: #e6ebf5;
+  --prism-muted: #8b95b3;
+  --toolbar-bgcolor: var(--prism-bar) !important;
+  --lwt-accent-color: var(--prism-bg) !important;
+  --lwt-text-color: var(--prism-text) !important;
+  --tab-border-radius: 10px !important;
+  --toolbarbutton-border-radius: 8px !important;
+}
+
+:root[privatebrowsingmode="temporary"] {
+  --prism-bg: #150f20;
+  --prism-bar: #1f1530;
+  --prism-input: #0e0918;
+  --prism-border: #3b285c;
+  --prism-accent: #a855f7;
+  --prism-accent-soft: rgba(168, 85, 247, 0.24);
+}
+
+#navigator-toolbox {
+  background-color: var(--prism-bg) !important;
+  border-bottom: 1px solid var(--prism-border) !important;
+}
+
+#TabsToolbar {
+  background-color: var(--prism-bg) !important;
+  padding-top: 4px !important;
+}
+
+.tabbrowser-tab .tab-background {
+  border-radius: 10px !important;
+  margin-block: 4px !important;
+  transition: background-color 140ms ease !important;
+}
+
+.tabbrowser-tab[selected="true"] .tab-background {
+  background-color: var(--prism-bar) !important;
+  border: 1px solid var(--prism-border) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+.tabbrowser-tab[selected="true"] .tab-label {
+  color: var(--prism-text) !important;
+  font-weight: 600 !important;
+}
+
+.tabbrowser-tab:not([selected="true"]):hover .tab-background {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+#nav-bar {
+  background-color: var(--prism-bar) !important;
+  padding-block: 4px !important;
+  box-shadow: none !important;
+}
+
+#urlbar-background {
+  background-color: var(--prism-input) !important;
+  border: 1px solid var(--prism-border) !important;
+  border-radius: 999px !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+#urlbar[focused="true"] > #urlbar-background {
+  border-color: var(--prism-accent) !important;
+  box-shadow: 0 0 0 2px var(--prism-accent-soft) !important;
+}
+
+#urlbar-input {
+  color: var(--prism-text) !important;
+  font-size: 13.5px !important;
+}
+
+#PersonalToolbar {
+  background-color: var(--prism-bar) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.04) !important;
+  padding-block: 2px !important;
+}
+
+.bookmark-item {
+  border-radius: 6px !important;
+  padding-inline: 8px !important;
+  color: var(--prism-muted) !important;
+}
+
+.bookmark-item:hover {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  color: var(--prism-text) !important;
+}
