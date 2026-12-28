@@ -266,7 +266,7 @@ class AdBlocker:
                 blocked_items.append(
                     {"url": full_url, "host": decision.host, "rule": decision.rule, "type": tag}
                 )
-                return f"<!-- Prism AdBlock removed {tag}: {decision.rule} -->"
+                return f"<!-- Prizm AdBlock removed {tag}: {decision.rule} -->"
             return match.group(0)
 
         def _replace_container(match: re.Match[str]) -> str:
@@ -277,7 +277,7 @@ class AdBlocker:
             if self._store is not None:
                 self._store.record_blocked(base_url, page_host, page_host, rule, "cosmetic")
             blocked_items.append({"url": base_url, "host": page_host, "rule": rule, "type": "cosmetic"})
-            return f"<!-- Prism AdBlock hid element .{cls} -->"
+            return f"<!-- Prizm AdBlock hid element .{cls} -->"
 
         cleaned = AD_TAG_RE.sub(_replace_tag, html)
         if not self.is_host_allowlisted(page_host):

@@ -42,9 +42,9 @@ DEFAULT_SHORTCUTS: list[dict[str, str]] = [
 ]
 
 DEFAULT_BOOKMARKS: list[dict[str, str]] = [
-    {"title": "Prism Engine Demo", "url": "prism://engine-demo", "folder": "Prism"},
+    {"title": "Prizm Engine Demo", "url": "prism://engine-demo", "folder": "Prizm"},
     {"title": "Welcome to Prizm", "url": "prism://welcome", "folder": "Prizm"},
-    {"title": "Keyboard Shortcuts & Help", "url": "prism://help", "folder": "Prism"},
+    {"title": "Keyboard Shortcuts & Help", "url": "prism://help", "folder": "Prizm"},
     {"title": "Example Domain", "url": "https://example.com", "folder": "Web"},
 ]
 

@@ -44,7 +44,9 @@ jobs:
         run: |
           chmod +x firefox-fork/package-prebuilt.sh
           ./firefox-fork/package-prebuilt.sh --download --channel esr
-          tar -czf prizm-browser-linux-x64.tar.gz -C firefox-fork/dist PrizmBrowser
+          chmod +x firefox-fork/build-single-linux.sh
+          VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          ./firefox-fork/build-single-linux.sh firefox-fork/dist/PrizmBrowser "$VERSION" prizm-browser-linux-x64.run
 
       - name: Build Custom Prizm Firefox Artifact Fork (Linux x64)
         if: inputs.mode == 'artifact'
@@ -53,13 +55,17 @@ jobs:
         run: |
           chmod +x firefox-fork/build.sh
           ./firefox-fork/build.sh --artifact
-          tar -czf prizm-browser-linux-x64.tar.gz -C firefox-fork/firefox-source/obj-prism/dist bin
+          mkdir -p release-bundle/PrizmBrowser
+          cp -a firefox-fork/firefox-source/obj-prism/dist/bin/. release-bundle/PrizmBrowser/
+          chmod +x firefox-fork/build-single-linux.sh
+          VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          ./firefox-fork/build-single-linux.sh release-bundle/PrizmBrowser "$VERSION" prizm-browser-linux-x64.run
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: prizm-browser-linux-x64
-          path: prizm-browser-linux-x64.tar.gz
+          path: prizm-browser-linux-x64.run
           if-no-files-found: error
 
   build-windows:
@@ -74,6 +80,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
       - name: Package Prizm Shield extension (.xpi)
         run: python -m prism firefox --pack
 
@@ -86,15 +97,26 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Could not install 7-Zip" }
           }
 
-      - name: Build Portable Prizm ESR Bundle (Windows x64)
+      - name: Build Single-File Prizm Executable (Windows x64)
         shell: pwsh
         run: |
           ./firefox-fork/package-prebuilt.ps1 -Download -Channel esr
-          Compress-Archive -Path "firefox-fork/dist/PrizmBrowser/*" -DestinationPath "prizm-browser-windows-x64.zip" -Force
+          $Version = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
+          Compress-Archive -Path "firefox-fork/dist/PrizmBrowser/*" -DestinationPath "prizm-browser-bundle.zip" -Force
+          $BundlePath = (Resolve-Path "prizm-browser-bundle.zip").Path
+          dotnet publish "firefox-fork/windows-launcher/PrizmLauncher.csproj" `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            "-p:PrizmBundlePath=$BundlePath" `
+            "-p:PrizmVersion=$Version" `
+            --output "release-windows"
+          if ($LASTEXITCODE -ne 0) { throw "Could not build the single-file Prizm executable." }
+          Copy-Item "release-windows/PrizmBrowser.exe" "prizm-browser-windows-x64.exe" -Force
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: prizm-browser-windows-x64
-          path: prizm-browser-windows-x64.zip
+          path: prizm-browser-windows-x64.exe
           if-no-files-found: error

@@ -1,5 +1,5 @@
-"""Desktop browser app powered by a real Chromium/WebEngine backend (PyQt6/PySide6),
-with Tkinter PrismEngine and standalone app-window fallbacks."""
+"""Prizm desktop app powered by a real Chromium/WebEngine backend (PyQt6/PySide6),
+with the PrismEngine canvas and standalone app-window fallbacks."""
 
 from __future__ import annotations
 
@@ -495,7 +495,7 @@ def _launch_qt(start_url: str = "prism://newtab") -> None:
 
 
 def _launch_tk(start_url: str = "prism://newtab") -> None:
-    """Native Tkinter desktop browser rendered by Prism's from-scratch engine."""
+    """Native Tkinter desktop browser rendered by Prizm's from-scratch engine."""
     import tkinter as tk
     from tkinter import messagebox, scrolledtext
 
@@ -624,7 +624,7 @@ def _launch_tk(start_url: str = "prism://newtab") -> None:
 
 
 def _launch_app_window(browser_bin: str, host: str = "127.0.0.1", port: int = 8765) -> None:
-    """Start the local Prism server and open it in a standalone desktop browser window."""
+    """Start the local Prizm server and open it in a standalone desktop browser window."""
     from prism.web_server import create_server
 
     server, ctx = create_server(host=host, port=port)
@@ -632,14 +632,14 @@ def _launch_app_window(browser_bin: str, host: str = "127.0.0.1", port: int = 87
     url = f"http://{host}:{actual_port}"
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    print(f"Prism Desktop Window ({browser_bin}) → {url}")
+    print(f"Prizm Desktop Window ({browser_bin}) → {url}")
     try:
         cmd = [browser_bin, "--new-window", url] if "firefox" in browser_bin else [browser_bin, f"--app={url}"]
         subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         print("Press Ctrl+C to stop the desktop server.")
         thread.join()
     except KeyboardInterrupt:
-        print("\nClosing Prism Desktop...")
+        print("\nClosing Prizm Desktop...")
     finally:
         server.shutdown()
         server.server_close()

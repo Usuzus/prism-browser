@@ -67,7 +67,7 @@ def package_extension(output_path: Path | None = None) -> Path:
 
 
 def prepare_profile(profile_dir: Path | None = None) -> Path:
-    """Create/update an isolated Prism Firefox profile with user.js, userChrome.css, userContent.css, and extension."""
+    """Create/update an isolated Prizm Firefox profile with user.js, userChrome.css, userContent.css, and extension."""
     prof = Path(profile_dir) if profile_dir else DEFAULT_PROFILE_DIR
     chrome_dir = prof / "chrome"
     ext_install_dir = prof / "extensions"
@@ -99,7 +99,7 @@ def run_firefox(
     incognito: bool = False,
     prepare_only: bool = False,
 ) -> int:
-    """Prepare Prism's Firefox profile & extension and launch real Firefox (Gecko)."""
+    """Prepare Prizm's Firefox profile & extension and launch real Firefox (Gecko)."""
     try:
         prof = prepare_profile(Path(profile_dir) if profile_dir else None)
     except OSError:
@@ -108,7 +108,7 @@ def run_firefox(
         prof = prepare_profile(fallback)
 
     xpi = package_extension()
-    print(f"Prism Firefox profile ready: {prof}")
+    print(f"Prizm Firefox profile ready: {prof}")
     print(f"Prizm Shield extension (.xpi): {xpi}")
     print("Note: this XPI is unsigned. Use Firefox ESR/Developer/Nightly or an "
           "explicitly unbranded build; stock Release/Beta requires an AMO-signed XPI.")

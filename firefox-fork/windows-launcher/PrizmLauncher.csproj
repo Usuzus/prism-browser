@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>PrizmBrowser</AssemblyName>
+    <RootNamespace>PrizmBrowser</RootNamespace>
+    <AssemblyTitle>Prizm Browser</AssemblyTitle>
+    <Product>Prizm Browser</Product>
+    <Company>Abdelrahman HomeLabs</Company>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Version Condition="'$(PrizmVersion)' != ''">$(PrizmVersion)</Version>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PrizmBundlePath)' != ''">
+    <EmbeddedResource Include="$(PrizmBundlePath)" LogicalName="PrizmBrowser.bundle.zip" />
+  </ItemGroup>
+</Project>

@@ -178,7 +178,7 @@ start "" "%HERE%firefox.exe" -no-remote -profile "%PROFILE%" %*
         Write-Host "    Release channel: XPI signature metadata was detected; verify the AMO signature before distribution."
     }
     else {
-        Write-Host "    ESR channel: unsigned development extensions are enabled for this Prism profile."
+        Write-Host "    ESR channel: unsigned development extensions are enabled for this Prizm profile."
     }
 }
 finally {

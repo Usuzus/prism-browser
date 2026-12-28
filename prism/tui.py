@@ -50,7 +50,7 @@ class TUITab:
 
 
 class PrismTUI:
-    """Curses-based multi-tab terminal browser sharing Prism's core engine & profile."""
+    """Curses-based multi-tab terminal browser sharing Prizm's core engine & profile."""
 
     def __init__(self, start_url: str = "prism://newtab", incognito: bool = False, db_path: str | None = None) -> None:
         self.store = ProfileStore(db_path=db_path, incognito=False)
@@ -110,7 +110,7 @@ class PrismTUI:
     def _rebuild_lines(self, tab: TUITab, width: int) -> None:
         if tab.view_mode == "help":
             tab.lines = [
-                "PRISM TERMINAL BROWSER — KEYBOARD SHORTCUTS",
+                "PRIZM TERMINAL BROWSER — KEYBOARD SHORTCUTS",
                 "═══════════════════════════════════════════",
                 "",
                 "  g / o / l     Open URL or search query",
@@ -130,7 +130,7 @@ class PrismTUI:
                 "  a             Toggle Prizm Shield (ad/tracker blocker)",
                 "  T             Toggle Dark / Light theme",
                 "  ?             Toggle this Help screen",
-                "  q             Quit Prism TUI",
+                "  q             Quit Prizm TUI",
             ]
             return
         if not tab.page:
@@ -142,7 +142,7 @@ class PrismTUI:
         if tab.view_mode == "inspector":
             p = tab.page
             lines = [
-                "PRISM ENGINE INSPECTOR",
+                "PRIZM ENGINE INSPECTOR",
                 "══════════════════════",
                 f"URL:          {p.final_url}",
                 f"Title:        {p.title}",
@@ -228,7 +228,7 @@ class PrismTUI:
             bar_attr = curses.color_pair(3) if tab.incognito else curses.color_pair(2)
             stdscr.addnstr(0, 0, " " * w, w - 1, bar_attr)
             col = 1
-            prefix = "◈ PRISM [INCOGNITO]" if tab.incognito else "◈ PRISM"
+            prefix = "◈ PRIZM [INCOGNITO]" if tab.incognito else "◈ PRIZM"
             stdscr.addnstr(0, col, prefix, w - col - 1, bar_attr | curses.A_BOLD)
             col += len(prefix) + 2
             for idx, t in enumerate(self.tabs):

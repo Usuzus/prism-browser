@@ -228,7 +228,7 @@ a {{ color: #38bdf8; }}
 </style></head>
 <body><div class="card">
 <h1>Unable to reach site</h1>
-<p>Prism could not load <code>{cleaned_url}</code>.</p>
+<p>Prizm could not load <code>{cleaned_url}</code>.</p>
 <p><strong>Reason:</strong> {exc}</p>
 <p>You can still explore offline pages like <a href="prism://engine-demo">Engine Demo</a>, <a href="prism://welcome">Welcome</a>, or <a href="prism://newtab">New Tab</a>.</p>
 </div></body></html>"""

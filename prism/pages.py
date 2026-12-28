@@ -91,7 +91,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
     stats = store.stats()
 
     if name in {"newtab", "home", "start"}:
-        greeting = html_mod.escape(str(settings.get("newtab_greeting", "Welcome to Prism")))
+        greeting = html_mod.escape(str(settings.get("newtab_greeting", "Welcome to Prizm")))
         incognito_note = (
             '<div class="warn"><strong>Incognito Tab:</strong> History, cookies, and blocked logs stay strictly in memory and vanish when closed.</div>'
             if store.incognito
@@ -116,7 +116,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
           {links_html}
         </div>
         <div class="card">
-          <h2>Explore Prism Pages</h2>
+          <h2>Explore Prizm Pages</h2>
           <p>
             <a href="prism://engine-demo">Engine Demo</a> ·
             <a href="prism://welcome">Welcome Guide</a> ·
@@ -154,7 +154,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
           </div>
           <div class="card">
             <h3>4. Desktop App Launcher</h3>
-            <p>Auto-selects native PyQt/PySide WebEngine, GTK/WebKit2, Tkinter PrismEngine canvas, or desktop app-window mode.</p>
+            <p>Auto-selects native PyQt/PySide WebEngine, GTK/WebKit2, the Prizm canvas engine, or desktop app-window mode.</p>
           </div>
         </div>
         <blockquote>Tip: Try opening <a href="prism://engine-demo">prism://engine-demo</a> and toggle DevTools to inspect the live DOM tree, matched CSS rules, and layout boxes!</blockquote>
@@ -165,15 +165,15 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         # Deliberately includes sample ad/tracker URLs & ad-banner container so Prizm Shield demonstrates live blocking!
         body = """
         <div class="hero">
-          <h1>Prism Engine Showcase</h1>
-          <p>Everything on this page is parsed, styled, laid out, and painted by Prism's <strong>from-scratch browser engine</strong>.</p>
+          <h1>Prizm Engine Showcase</h1>
+          <p>Everything on this page is parsed, styled, laid out, and painted by Prizm's <strong>from-scratch browser engine</strong>.</p>
         </div>
         <script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
         <img src="https://pixel.facebook.com/tr?id=123456" alt="tracker" />
         <div class="ad-banner"><p>Simulated Ad Banner — Prizm Shield should block this element!</p></div>
         <div class="card">
           <h2>Typography &amp; Inline Formatting</h2>
-          <p>Prism handles <strong>bold text</strong>, <em>italic text</em>, <code>inline code</code>, <mark>highlighted spans</mark>, and clickable <a href="prism://welcome">internal links</a> or <a href="https://example.com">external web links</a>.</p>
+          <p>Prizm handles <strong>bold text</strong>, <em>italic text</em>, <code>inline code</code>, <mark>highlighted spans</mark>, and clickable <a href="prism://welcome">internal links</a> or <a href="https://example.com">external web links</a>.</p>
           <blockquote>"A browser engine turns plain text bytes into pixels through Tokenize → Parse → Style → Layout → Paint."</blockquote>
         </div>
         <div class="row">
@@ -215,13 +215,13 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         </div>
         <hr>
         <div class="ok">
-          <p><strong>Try DevTools:</strong> Inspect Elements, CSS Rules, Network/Blocked Requests, and Layout Box Overlays to see how Prism rendered this page!</p>
+          <p><strong>Try DevTools:</strong> Inspect Elements, CSS Rules, Network/Blocked Requests, and Layout Box Overlays to see how Prizm rendered this page!</p>
         </div>
-        <p><input placeholder="Search Prism..." /> <button>Submit</button></p>
+        <p><input placeholder="Search Prizm..." /> <button>Submit</button></p>
         <img src="prism://sample.png" alt="Sample Placeholder Illustration" />
         <p class="muted">Back to <a href="prism://newtab">New Tab</a> · View <a href="prism://blocked">Blocked Trackers</a></p>
         """
-        return _wrap_page("Prism Engine Demo", body, dark), 200
+        return _wrap_page("Prizm Engine Demo", body, dark), 200
 
     if name == "bookmarks":
         bms = store.list_bookmarks()
@@ -239,7 +239,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         </table>
         <p><a href="prism://newtab">← Back to New Tab</a></p>
         """
-        return _wrap_page("Bookmarks — Prism", body, dark), 200
+        return _wrap_page("Bookmarks — Prizm", body, dark), 200
 
     if name == "history":
         items = store.list_history(limit=100)
@@ -260,7 +260,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         </table>
         <p><a href="prism://newtab">← Back to New Tab</a></p>
         """
-        return _wrap_page("History — Prism", body, dark), 200
+        return _wrap_page("History — Prizm", body, dark), 200
 
     if name == "downloads":
         items = store.list_downloads(limit=100)
@@ -278,7 +278,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         </table>
         <p><a href="prism://newtab">← Back to New Tab</a></p>
         """
-        return _wrap_page("Downloads — Prism", body, dark), 200
+        return _wrap_page("Downloads — Prizm", body, dark), 200
 
     if name in {"blocked", "shield", "adblock"}:
         logs = store.list_blocked_log(limit=60)
@@ -299,7 +299,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         </table>
         <p><a href="prism://engine-demo">Test Shield on Engine Demo</a> · <a href="prism://newtab">← New Tab</a></p>
         """
-        return _wrap_page("Ad Blocker — Prism", body, dark), 200
+        return _wrap_page("Ad Blocker — Prizm", body, dark), 200
 
     if name == "settings":
         rows = "".join(
@@ -316,7 +316,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         <p>In the Web UI, open the Settings panel to toggle Dark/Light theme, accents, New Tab shortcuts, ad blocker, and more interactively.</p>
         <p><a href="prism://newtab">← Back to New Tab</a></p>
         """
-        return _wrap_page("Settings — Prism", body, dark), 200
+        return _wrap_page("Settings — Prizm", body, dark), 200
 
     if name == "help":
         body = """
@@ -366,4 +366,4 @@ python3 -m prism engine &lt;url&gt; --dump text|dom|css|layout|svg</pre>
     <p>No built-in page found for <code>{html_mod.escape(url)}</code>.</p>
     <p><a href="prism://newtab">Return to New Tab</a> · <a href="prism://help">Help</a></p>
     """
-    return _wrap_page("Not Found — Prism", body, dark), 404
+    return _wrap_page("Not Found — Prizm", body, dark), 404

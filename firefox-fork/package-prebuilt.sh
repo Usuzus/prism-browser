@@ -156,7 +156,7 @@ mkdir -p "$OUT_DIR/distribution/extensions" "$OUT_DIR/defaults/pref" "$OUT_DIR/p
 cp -f "$SCRIPT_DIR/distribution/policies.json" "$OUT_DIR/distribution/policies.json"
 cp -f "$XPI_PATH" "$OUT_DIR/distribution/extensions/prism-shield@prism-browser.local.xpi"
 
-# Bundle isolated Prism profile defaults (user.js + userChrome.css + userContent.css).
+# Bundle isolated Prizm profile defaults (user.js + userChrome.css + userContent.css).
 if [[ "$CHANNEL" == "esr" ]]; then
   cp -f "$REPO_ROOT/prism/firefox/user.js" "$OUT_DIR/prism-profile/user.js"
   # This default is also present before the first profile is created. Stock
@@ -179,7 +179,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE="$HOME/.prism-browser/prism-gecko-profile"
 mkdir -p "$PROFILE/chrome"
-# user.js is intentionally refreshed so Prism updates take effect on old profiles.
+# user.js is intentionally refreshed so Prizm updates take effect on old profiles.
 cp -f "$HERE/prism-profile/user.js" "$PROFILE/user.js"
 cp -f "$HERE/prism-profile/chrome/userChrome.css" "$PROFILE/chrome/userChrome.css"
 cp -f "$HERE/prism-profile/chrome/userContent.css" "$PROFILE/chrome/userContent.css"
@@ -194,5 +194,5 @@ echo "      $OUT_DIR/launch-prizm.sh"
 if [[ "$CHANNEL" == "release" ]]; then
   echo "    Release channel: XPI signature metadata was detected; verify the AMO signature before distribution."
 else
-  echo "    ESR channel: unsigned development extensions are enabled for this Prism profile."
+  echo "    ESR channel: unsigned development extensions are enabled for this Prizm profile."
 fi

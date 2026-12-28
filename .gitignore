@@ -14,6 +14,13 @@ firefox-fork/firefox-source/
 firefox-fork/dist/
 firefox-fork/*.tar.gz
 firefox-fork/*.zip
+firefox-fork/windows-launcher/bin/
+firefox-fork/windows-launcher/obj/
 prism/firefox/profile-ready/
 prism-browser-linux-x64.tar.gz
 prism-browser-windows-x64.zip
+prizm-browser-linux-x64.run
+prizm-browser-windows-x64.exe
+prizm-browser-bundle.zip
+release-bundle/
+release-windows/

@@ -10,7 +10,7 @@ A zero-dependency, multi-mode browser suite written in pure Python 3 + vanilla H
 1. **Web-Based Browser UI** (`python3 -m prism web`)
    - Multi-tab bar, incognito tabs (violet theme, in-memory SQLite + ephemeral cookies), navigation toolbar, omnibox with history/bookmark autocomplete, bookmarks bar
    - **Three render modes per tab**:
-     - **Engine** — renders pages with Prism's own from-scratch HTML/CSS/layout engine directly onto an HTML5 `<canvas>` with clickable links and hover tooltips
+     - **Engine** — renders pages with Prizm's own from-scratch HTML/CSS/layout engine directly onto an HTML5 `<canvas>` with clickable links and hover tooltips
      - **Proxy** — loads real websites through the local ad/tracker-stripping HTTP proxy inside an iframe
      - **Sandbox** — live split HTML/CSS editor wired straight into `PrismEngine`
    - Full **DevTools Drawer** (`F12`): Elements + Computed Styles + Box Model diagram, Source, CSS Rules, Network/Blocked Requests, Layout Box Overlay + Display List, and interactive Console
@@ -86,4 +86,5 @@ policies, theme, and Prizm Shield extension. Stock Firefox Release/Beta requires
 an AMO-signed XPI; ESR supports the bundled unsigned development XPI with the
 signature preference disabled. See [firefox-fork/README.md](firefox-fork/README.md)
 for the Linux/Windows commands, source-build mode, signing rules, and GitHub
-Actions artifact instructions.
+Actions artifact instructions. The release workflow produces one self-extracting
+Linux executable and one self-contained Windows `.exe` per release.

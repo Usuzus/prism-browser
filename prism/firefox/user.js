@@ -1,5 +1,5 @@
 // Prizm Browser — Firefox (Gecko) Profile Configuration
-// Automatically applied to Prism's isolated Firefox profile without touching your main Firefox.
+// Automatically applied to Prizm's isolated Firefox profile without touching your main Firefox.
 
 // Enable custom userChrome.css and userContent.css
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);

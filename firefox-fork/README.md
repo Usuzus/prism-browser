@@ -33,6 +33,12 @@ library (`libasound2t64` on Ubuntu 24.04, or `libasound2` on older releases).
 Install the distribution's Firefox runtime dependencies if the binary reports a
 missing `libasound.so.2`; the portable archive does not bundle that system library.
 
+The GitHub release packages the browser as one download per platform:
+`prizm-browser-linux-x64.run` self-extracts into the user's local data directory,
+and `prizm-browser-windows-x64.exe` embeds the Firefox bundle and extracts it to
+the user's Local AppData on first launch. The Linux launcher requires `tar` and
+the host libraries Firefox normally needs.
+
 ## 2. Firefox source build / artifact build (Linux/WSL)
 
 `build.sh` clones `mozilla-firefox/firefox`, overlays Prizm branding, and runs
@@ -62,10 +68,10 @@ workflow. The Windows GitHub artifact is the portable ESR zip described above.
 
 ## Unsigned `prism-shield.xpi`: release vs ESR vs fork
 
-| Firefox build | What Prism must do |
+| Firefox build | What Prizm must do |
 | --- | --- |
 | Stock Release or Beta | Use a Mozilla/AMO-signed XPI. The preference `xpinstall.signatures.required=false` is not a supported workaround. |
-| Firefox ESR | The bundled unsigned development XPI is supported when `xpinstall.signatures.required` is false. The prebuilt scripts use ESR by default and install that preference in the Prism profile/default prefs. |
+| Firefox ESR | The bundled unsigned development XPI is supported when `xpinstall.signatures.required` is false. The prebuilt scripts use ESR by default and install that preference in the Prizm profile/default prefs. |
 | Nightly, Developer Edition, or an explicitly unbranded fork | Unsigned development extensions can be supported, depending on the build configuration. |
 | Non-ESR Release/Beta source fork | Use a signed XPI, or explicitly set `PRISM_ALLOW_UNSIGNED=1` for a private development fork. The latter disables signing enforcement and is a security trade-off. |
 

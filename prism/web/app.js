@@ -17,7 +17,7 @@
 </head>
 <body>
   <div class="hero">
-    <h1>Hello from PrismEngine!</h1>
+    <h1>Hello from the Prizm Engine!</h1>
     <p>Edit this HTML &amp; CSS live to watch the <strong>from-scratch parser, style cascade, layout engine, and painter</strong> re-render in real time.</p>
   </div>
   <div class="ad-banner"><p>Simulated ad banner blocked by Prizm Shield!</p></div>
@@ -263,7 +263,7 @@
         blocked: "Prizm Shield",
         settings: "Settings",
         help: "Help",
-      }[name] || "Prism";
+      }[name] || "Prizm";
       tab.bookmarked = state.bookmarks.some((b) => b.url === url);
       tab.engineData = null;
       renderTabs();
@@ -281,7 +281,7 @@
       return;
     }
 
-    // Default: From-scratch Prism Engine mode
+    // Default: From-scratch Prizm Engine mode
     const wrapW = Math.max(520, Math.min(1120, $("viewport").clientWidth - 28));
     const theme = state.settings.theme || "dark";
     const data = await api(
@@ -369,12 +369,12 @@
       const t = tab.engineData.timings_ms || {};
       const s = tab.engineData.stats || {};
       $("engine-status-strip").innerHTML = `
-        <span><strong>PrismEngine</strong> · ${s.elements || 0} elements · ${s.css_rules || 0} CSS rules · ${s.display_commands || 0} paint cmds · ${s.links || 0} links</span>
+        <span><strong>Prizm Engine</strong> · ${s.elements || 0} elements · ${s.css_rules || 0} CSS rules · ${s.display_commands || 0} paint cmds · ${s.links || 0} links</span>
         <span>Shield blocked: <strong>${s.blocked || 0}</strong> · Total: <strong>${t.total || 0} ms</strong> (parse ${t.parse || 0} / style ${t.style || 0} / layout ${t.layout || 0} / paint ${t.paint || 0})</span>`;
     }
   }
 
-  // ── Canvas Painter (renders DisplayList from PrismEngine!) ──
+  // ── Canvas Painter (renders the Prizm engine display list) ──
   function drawRoundRect(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
@@ -855,7 +855,7 @@
             <div class="setting-item">
               <label>Default Render Mode</label>
               <select id="set-mode" class="field">
-                <option value="engine" ${s.default_render_mode === "engine" ? "selected" : ""}>Prism Engine (From-Scratch)</option>
+                <option value="engine" ${s.default_render_mode === "engine" ? "selected" : ""}>Prizm Engine (From-Scratch)</option>
                 <option value="proxy" ${s.default_render_mode === "proxy" ? "selected" : ""}>Proxy (Full HTML iframe)</option>
               </select>
             </div>
@@ -934,7 +934,7 @@
         <h3>Rendering Modes</h3>
         <p><strong>Engine:</strong> Fetches HTML &amp; CSS, strips ads/trackers, parses DOM, resolves CSS cascade, computes box-model layout, and paints directly onto an HTML5 Canvas.</p>
         <p><strong>Proxy:</strong> Loads full real-world HTML through the local stripping proxy inside an iframe.</p>
-        <p><strong>Sandbox:</strong> Live HTML/CSS editor wired straight into the from-scratch PrismEngine.</p>
+        <p><strong>Sandbox:</strong> Live HTML/CSS editor wired into Prizm's from-scratch browser engine.</p>
       </div>
     </div>`;
   }
@@ -1110,7 +1110,7 @@
             }</div>`
         )
         .join("");
-      body.innerHTML = rules || '<div class="muted">No author CSS rules on this page (using Prism default UA stylesheet).</div>';
+      body.innerHTML = rules || '<div class="muted">No author CSS rules on this page (using the Prizm default UA stylesheet).</div>';
       return;
     }
 

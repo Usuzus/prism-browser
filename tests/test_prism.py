@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -188,7 +190,7 @@ class TestFetcherAndEngine(unittest.TestCase):
             engine = PrismEngine(store=store)
             page = engine.load("prism://engine-demo", viewport_width=860, record_history=True)
             self.assertEqual(page.status, 200)
-            self.assertIn("Prism Engine", page.title)
+            self.assertIn("Prizm Engine", page.title)
             self.assertGreaterEqual(len(page.blocked_items), 2)  # simulated ads/trackers blocked!
             self.assertGreater(len(page.display_list), 20)
             dl = engine.fetcher.download("prism://welcome")
@@ -210,7 +212,7 @@ class TestFetcherAndEngine(unittest.TestCase):
 
     def test_tui_dump_and_desktop_detect(self) -> None:
         out = dump_page("prism://engine-demo", width=80, ansi=False, incognito=True)
-        self.assertIn("PRISM ENGINE SHOWCASE", out)
+        self.assertIn("PRIZM ENGINE SHOWCASE", out)
         self.assertIn("─── Links ───", out)
         self.assertIsInstance(detect_backend(), str)
 
@@ -236,6 +238,32 @@ class TestFetcherAndEngine(unittest.TestCase):
             self.assertTrue((prof / "chrome" / "userChrome.css").is_file())
             self.assertTrue((prof / "chrome" / "userContent.css").is_file())
             self.assertTrue((prof / "extensions" / f"{EXTENSION_ID}.xpi").is_file())
+
+    @unittest.skipUnless(os.name == "posix", "Linux self-extracting launcher test")
+    def test_single_file_linux_launcher_extracts_and_launches(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle = root / "PrizmBrowser"
+            bundle.mkdir()
+            (bundle / "firefox").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            launcher = bundle / "launch-prizm.sh"
+            launcher.write_text(
+                "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$PRIZM_TEST_ARGS_FILE\"\n",
+                encoding="utf-8",
+            )
+            os.chmod(bundle / "firefox", 0o755)
+            os.chmod(launcher, 0o755)
+
+            executable = root / "prizm-browser.run"
+            builder = Path(__file__).resolve().parents[1] / "firefox-fork" / "build-single-linux.sh"
+            subprocess.run([str(builder), str(bundle), "1.0.0", str(executable)], check=True)
+
+            args_file = root / "args.txt"
+            env = os.environ.copy()
+            env["XDG_DATA_HOME"] = str(root / "data")
+            env["PRIZM_TEST_ARGS_FILE"] = str(args_file)
+            subprocess.run([str(executable), "https://example.com"], check=True, env=env)
+            self.assertEqual(args_file.read_text(encoding="utf-8"), "https://example.com\n")
 
 
 class TestWebServerAPI(unittest.TestCase):
