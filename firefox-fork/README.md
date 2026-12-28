@@ -1,4 +1,4 @@
-# Prism Browser with a real Firefox (Gecko) engine
+# Prizm Browser with a real Firefox (Gecko) engine
 
 This directory builds or repackages **Firefox/Gecko**, not Chromium. There are two
 distinct products; the workflow names them explicitly.
@@ -6,7 +6,7 @@ distinct products; the workflow names them explicitly.
 ## 1. Portable ESR bundle (recommended for cloud/low-spec builds)
 
 `package-prebuilt.sh` and `package-prebuilt.ps1` download Mozilla's Firefox ESR
-binary and add Prism policies, an isolated profile, the Prism theme, and
+binary and add Prizm policies, an isolated profile, the Prizm theme, and
 `prism-shield.xpi`. This is a **portable repack of Firefox ESR**, not a compiled
 custom fork and not a Chromium browser.
 
@@ -14,7 +14,7 @@ custom fork and not a Chromium browser.
 # From the repository root on Linux/WSL
 python3 -m prism firefox --pack
 ./firefox-fork/package-prebuilt.sh --download --channel esr
-./firefox-fork/dist/PrismBrowser/launch-prism.sh
+./firefox-fork/dist/PrizmBrowser/launch-prizm.sh
 ```
 
 On Windows, run the same steps in PowerShell:
@@ -22,7 +22,7 @@ On Windows, run the same steps in PowerShell:
 ```powershell
 python -m prism firefox --pack
 ./firefox-fork/package-prebuilt.ps1 -Download -Channel esr
-./firefox-fork/dist/PrismBrowser/launch-prism.bat
+./firefox-fork/dist/PrizmBrowser/launch-prizm.bat
 ```
 
 The Windows installer is extracted with 7-Zip; its `core\` directory contains
@@ -35,7 +35,7 @@ missing `libasound.so.2`; the portable archive does not bundle that system libra
 
 ## 2. Firefox source build / artifact build (Linux/WSL)
 
-`build.sh` clones `mozilla-firefox/firefox`, overlays Prism branding, and runs
+`build.sh` clones `mozilla-firefox/firefox`, overlays Prizm branding, and runs
 `mach build` and `mach package`. The default source branch is `esr153`.
 
 ```bash
@@ -50,7 +50,12 @@ Artifact builds download matching prebuilt C++/Rust components. They cannot
 change compiled C, C++, or Rust source. A full build is required for those
 changes. The resulting portable directory is
 `firefox-fork/firefox-source/obj-prism/dist/bin`, with
-`launch-prism.sh` inside it.
+`launch-prizm.sh` inside it.
+
+The build script reuses the source checkout and object directory for incremental
+recompilation. Rerun the same command after changing browser sources; already
+applied local patches are skipped. To build another Firefox branch without
+changing the existing checkout, set `PRISM_FF_SRC` to a separate path.
 
 A fully compiled custom **Windows** fork is not implemented by the current
 workflow. The Windows GitHub artifact is the portable ESR zip described above.
@@ -82,13 +87,13 @@ accepted only for ESR/Nightly builds or with the explicit override above.
 
 ## GitHub Actions
 
-Open **Actions → Build Prism Browser (Firefox/Gecko Fork) → Run workflow**:
+Open **Actions → Build Prizm Browser (Firefox/Gecko Fork) → Run workflow**:
 
 - `mode: prebuilt` builds portable ESR bundles for Linux and Windows.
 - `mode: artifact` builds the Linux source/artifact fork; the Windows job still
   builds the portable ESR zip.
-- Download `prism-browser-windows-x64.zip` from the completed workflow run.
-  Extract it and run `launch-prism.bat`.
+- Download `prizm-browser-windows-x64.zip` from the completed workflow run.
+  Extract it and run `launch-prizm.bat`.
 
 The extension is packaged by `python3 -m prism firefox --pack` (or `python` on
 Windows) before either build path runs.

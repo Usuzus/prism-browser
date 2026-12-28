@@ -1,4 +1,4 @@
-"""Local HTTP server, REST API, safe HTML proxy, and static UI host for Prism Browser."""
+"""Local HTTP server, REST API, safe HTML proxy, and static UI host for Prizm Browser."""
 
 from __future__ import annotations
 
@@ -202,7 +202,7 @@ def _make_handler(ctx: PrismAppContext) -> type[BaseHTTPRequestHandler]:
 
             # ── API Routes ────────────────────────────────────────────────
             if path == "/api/health":
-                return self._send_json({"ok": True, "app": "Prism Browser", "version": "1.0.0"})
+                return self._send_json({"ok": True, "app": "Prizm Browser", "version": "1.0.0"})
 
             if path == "/api/bootstrap":
                 return self._send_json(
@@ -485,7 +485,7 @@ def run_web_server(
     server, ctx = create_server(host=host, port=port, db_path=db_path)
     actual_port = server.server_address[1]
     url = f"http://{host}:{actual_port}"
-    print(f"Prism Browser Web UI running at {url}")
+    print(f"Prizm Browser Web UI running at {url}")
     print("Press Ctrl+C to stop.")
     if open_browser:
         import webbrowser
@@ -494,7 +494,7 @@ def run_web_server(
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nShutting down Prism Browser...")
+        print("\nShutting down Prizm Browser...")
     finally:
         server.server_close()
         ctx.close()

@@ -1,10 +1,10 @@
-name: Build Prism Browser (Firefox/Gecko Fork)
+name: Build Prizm Browser (Firefox/Gecko Fork)
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "prebuilt = portable ESR on Linux + Windows; artifact = Linux source build (Windows remains portable ESR)"
+        description: "prebuilt = portable ESR on Linux + Windows; artifact = Linux Firefox source build (Windows remains portable ESR)"
         required: true
         default: "prebuilt"
         type: choice
@@ -23,9 +23,9 @@ permissions:
 jobs:
   build-linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
-      - name: Checkout Prism Browser
+      - name: Checkout Prizm Browser
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -33,37 +33,40 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Package Prism Shield extension (.xpi)
+      - name: Verify Prizm sources
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Package Prizm Shield extension (.xpi)
         run: python3 -m prism firefox --pack
 
-      - name: Build Portable Prism ESR Bundle (Linux x64)
+      - name: Build Portable Prizm ESR Bundle (Linux x64)
         if: inputs.mode == 'prebuilt'
         run: |
           chmod +x firefox-fork/package-prebuilt.sh
           ./firefox-fork/package-prebuilt.sh --download --channel esr
-          tar -czf prism-browser-linux-x64.tar.gz -C firefox-fork/dist PrismBrowser
+          tar -czf prizm-browser-linux-x64.tar.gz -C firefox-fork/dist PrizmBrowser
 
-      - name: Build Custom Firefox Artifact Fork (Linux x64)
+      - name: Build Custom Prizm Firefox Artifact Fork (Linux x64)
         if: inputs.mode == 'artifact'
         env:
           PRISM_FF_BRANCH: ${{ inputs.branch }}
         run: |
           chmod +x firefox-fork/build.sh
           ./firefox-fork/build.sh --artifact
-          tar -czf prism-browser-linux-x64.tar.gz -C firefox-fork/firefox-source/obj-prism/dist bin
+          tar -czf prizm-browser-linux-x64.tar.gz -C firefox-fork/firefox-source/obj-prism/dist bin
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: prism-browser-linux-x64
-          path: prism-browser-linux-x64.tar.gz
+          name: prizm-browser-linux-x64
+          path: prizm-browser-linux-x64.tar.gz
           if-no-files-found: error
 
   build-windows:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout Prism Browser
+      - name: Checkout Prizm Browser
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -71,7 +74,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Package Prism Shield extension (.xpi)
+      - name: Package Prizm Shield extension (.xpi)
         run: python -m prism firefox --pack
 
       - name: Ensure 7-Zip is available
@@ -83,15 +86,15 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Could not install 7-Zip" }
           }
 
-      - name: Build Portable Prism ESR Bundle (Windows x64)
+      - name: Build Portable Prizm ESR Bundle (Windows x64)
         shell: pwsh
         run: |
           ./firefox-fork/package-prebuilt.ps1 -Download -Channel esr
-          Compress-Archive -Path "firefox-fork/dist/PrismBrowser/*" -DestinationPath "prism-browser-windows-x64.zip" -Force
+          Compress-Archive -Path "firefox-fork/dist/PrizmBrowser/*" -DestinationPath "prizm-browser-windows-x64.zip" -Force
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: prism-browser-windows-x64
-          path: prism-browser-windows-x64.zip
+          name: prizm-browser-windows-x64
+          path: prizm-browser-windows-x64.zip
           if-no-files-found: error

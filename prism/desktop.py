@@ -131,7 +131,7 @@ def _newtab_html(store: ProfileStore, blocker: AdBlocker, dark: bool, incognito:
                 f'<a class="sc" href="{url}" style="background:{card};border-color:{border};color:{text}">'
                 f'<div class="ic" style="background:{color}">{icon}</div><span>{title}</span></a>'
             )
-    greeting = "Private Incognito Session" if incognito else str(store.get_setting("newtab_greeting", "Prism Browser"))
+    greeting = "Private Incognito Session" if incognito else str(store.get_setting("newtab_greeting", "Prizm Browser"))
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>New Tab</title>
 <style>
@@ -152,7 +152,7 @@ def _newtab_html(store: ProfileStore, blocker: AdBlocker, dark: bool, incognito:
 </style></head>
 <body>
   <h1>{html_mod.escape(greeting)}</h1>
-  <div class="sub">Powered by real Chromium/WebEngine · Prism Shield {'ON' if blocker.enabled else 'OFF'}</div>
+  <div class="sub">Powered by real Chromium/WebEngine · Prizm Shield {'ON' if blocker.enabled else 'OFF'}</div>
   <form onsubmit="location.href='{search_tpl}'.replace('{{query}}', encodeURIComponent(document.getElementById('q').value)); return false;">
     <input id="q" placeholder="Search Google or type a URL..." autofocus />
     <button type="submit">Search</button>
@@ -208,7 +208,7 @@ def _launch_qt(start_url: str = "prism://newtab") -> None:
     downloads_dir.mkdir(parents=True, exist_ok=True)
 
     app = QApplication(sys.argv)
-    app.setApplicationName("Prism Browser")
+    app.setApplicationName("Prizm Browser")
 
     class PrismInterceptor(QWebEngineUrlRequestInterceptor):
         def interceptRequest(self, info) -> None:  # noqa: N802
@@ -226,7 +226,7 @@ def _launch_qt(start_url: str = "prism://newtab") -> None:
     incognito_profile.setUrlRequestInterceptor(interceptor)
 
     win = QMainWindow()
-    win.setWindowTitle("Prism Browser")
+    win.setWindowTitle("Prizm Browser")
     win.resize(1280, 860)
 
     tabs = QTabWidget()
@@ -396,7 +396,7 @@ def _launch_qt(start_url: str = "prism://newtab") -> None:
         blocker.enabled = not blocker.enabled
         store.update_settings({"adblock_enabled": blocker.enabled})
         shield_act.setText("🛡 ON" if blocker.enabled else "🛡 OFF")
-        status.showMessage(f"Prism Shield {'enabled' if blocker.enabled else 'paused'}", 2500)
+        status.showMessage(f"Prizm Shield {'enabled' if blocker.enabled else 'paused'}", 2500)
 
     def toggle_theme() -> None:
         dark[0] = not dark[0]
@@ -418,7 +418,7 @@ def _launch_qt(start_url: str = "prism://newtab") -> None:
     bm_act.triggered.connect(toggle_bookmark)
 
     shield_act = QAction("🛡 ON" if blocker.enabled else "🛡 OFF", win)
-    shield_act.setToolTip("Toggle Prism Shield Ad/Tracker Blocker")
+    shield_act.setToolTip("Toggle Prizm Shield Ad/Tracker Blocker")
     shield_act.triggered.connect(toggle_shield)
 
     hist_act = QAction("◷", win)
@@ -504,7 +504,7 @@ def _launch_tk(start_url: str = "prism://newtab") -> None:
     engine = PrismEngine(store=store, blocker=blocker)
 
     root = tk.Tk()
-    root.title("Prism Browser — Desktop (Lite)")
+    root.title("Prizm Browser — Desktop (Lite)")
     root.geometry("1080x760")
 
     tabs: list[dict] = []
@@ -656,7 +656,7 @@ def run_desktop(start_url: str = "prism://newtab", port: int = 8765) -> None:
         _launch_app_window(backend.split(":", 1)[1], port=port)
     else:
         print("No GUI display or Chromium/WebEngine backend detected here.")
-        print("To run Prism Browser with a REAL Chromium engine:")
+        print("To run Prizm Browser with a real Chromium engine:")
         print("  pip install -r requirements-desktop.txt")
         print("  python3 -m prism desktop")
         print("(Works natively on Windows PowerShell/CMD and on Linux/WSL with a display.)")

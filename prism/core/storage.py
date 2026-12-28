@@ -15,7 +15,7 @@ DEFAULT_DATA_DIR = Path.home() / ".prism-browser"
 DEFAULT_SETTINGS: dict[str, Any] = {
     "theme": "dark",
     "accent": "indigo",
-    "newtab_greeting": "Welcome to Prism",
+    "newtab_greeting": "Welcome to Prizm",
     "newtab_background": "aurora",
     "show_clock": True,
     "show_stats": True,
@@ -27,7 +27,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "default_render_mode": "proxy",
     "font_size": 15,
     "downloads_dir": str(DEFAULT_DATA_DIR / "downloads"),
-    "user_agent": "PrismBrowser/1.0 (Custom Engine; Python)",
+    "user_agent": "PrizmBrowser/1.0 (Custom Engine; Python)",
 }
 
 DEFAULT_SHORTCUTS: list[dict[str, str]] = [
@@ -43,7 +43,7 @@ DEFAULT_SHORTCUTS: list[dict[str, str]] = [
 
 DEFAULT_BOOKMARKS: list[dict[str, str]] = [
     {"title": "Prism Engine Demo", "url": "prism://engine-demo", "folder": "Prism"},
-    {"title": "Welcome to Prism", "url": "prism://welcome", "folder": "Prism"},
+    {"title": "Welcome to Prizm", "url": "prism://welcome", "folder": "Prizm"},
     {"title": "Keyboard Shortcuts & Help", "url": "prism://help", "folder": "Prism"},
     {"title": "Example Domain", "url": "https://example.com", "folder": "Web"},
 ]

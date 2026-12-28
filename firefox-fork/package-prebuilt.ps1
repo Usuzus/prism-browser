@@ -1,6 +1,6 @@
-# Prism Browser (Firefox/Gecko) — Zero-Compile Windows Packager
+# Prizm Browser (Firefox/Gecko) — Zero-Compile Windows Packager
 # Extracts a prebuilt Mozilla Firefox Windows x64 installer into a portable folder,
-# applies Prism policies, theme (userChrome.css), privacy user.js, and Prism Shield (.xpi).
+# applies Prizm policies, theme (userChrome.css), privacy user.js, and Prizm Shield (.xpi).
 # The default is Firefox ESR so the bundled unsigned development XPI can be loaded.
 #
 # Usage (PowerShell):
@@ -22,7 +22,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyCon
 Add-Type -AssemblyName System.IO.Compression -ErrorAction SilentlyContinue
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Split-Path -Parent $ScriptDir
-$OutDir = Join-Path $ScriptDir "dist\PrismBrowser"
+$OutDir = Join-Path $ScriptDir "dist\PrizmBrowser"
 $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("prism-ff-" + [System.Guid]::NewGuid().ToString("N"))
 if (-not $XpiPath) {
     $XpiPath = Join-Path $RepoRoot "prism\firefox\prism-shield.xpi"
@@ -90,7 +90,7 @@ try {
         throw "Provide -Download or -InstallerPath pointing to a Firefox installer .exe"
     }
     if (-not (Test-Path $XpiPath)) {
-        throw "Prism Shield XPI not found: $XpiPath. Run 'python -m prism firefox --pack' first."
+        throw "Prizm Shield XPI not found: $XpiPath. Run 'python -m prism firefox --pack' first."
     }
     if ($Channel -eq "release" -and -not (Test-XpiSignature $XpiPath)) {
         throw "Stock Release/Beta Firefox requires a Mozilla-signed XPI. Use -Channel esr or provide an AMO-signed -XpiPath."
@@ -124,7 +124,7 @@ try {
         throw "The installer core/ folder did not contain firefox.exe."
     }
 
-    Write-Host "==> Applying Prism policies, theme, and Prism Shield extension..."
+    Write-Host "==> Applying Prizm policies, theme, and Prizm Shield extension..."
     $DistExt = Join-Path $OutDir "distribution\extensions"
     $DefaultPref = Join-Path $OutDir "defaults\pref"
     $ProfChrome = Join-Path $OutDir "prism-profile\chrome"
@@ -169,11 +169,11 @@ copy /Y "%HERE%prism-profile\chrome\userChrome.css" "%PROFILE%\chrome\userChrome
 copy /Y "%HERE%prism-profile\chrome\userContent.css" "%PROFILE%\chrome\userContent.css" >nul
 start "" "%HERE%firefox.exe" -no-remote -profile "%PROFILE%" %*
 '@
-    Set-Content -Path (Join-Path $OutDir "launch-prism.bat") -Value $LauncherBat -Encoding ASCII
+    Set-Content -Path (Join-Path $OutDir "launch-prizm.bat") -Value $LauncherBat -Encoding ASCII
 
-    Write-Host "==> Done! Firefox $Channel bundle created with Prism Shield."
-    Write-Host "    Launch Prism Browser with:"
-    Write-Host "    $OutDir\launch-prism.bat"
+    Write-Host "==> Done! Firefox $Channel bundle created with Prizm Shield."
+    Write-Host "    Launch Prizm Browser with:"
+    Write-Host "    $OutDir\launch-prizm.bat"
     if ($Channel -eq "release") {
         Write-Host "    Release channel: XPI signature metadata was detected; verify the AMO signature before distribution."
     }

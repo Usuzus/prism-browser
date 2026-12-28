@@ -1,4 +1,4 @@
-"""Core shared modules for Prism Browser."""
+"""Core shared modules for Prizm Browser."""
 
 from .storage import ProfileStore, DEFAULT_SETTINGS, DEFAULT_SHORTCUTS
 from .blocker import AdBlocker, DEFAULT_RULES

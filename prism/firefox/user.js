@@ -1,10 +1,10 @@
-// Prism Browser — Firefox (Gecko) Profile Configuration
+// Prizm Browser — Firefox (Gecko) Profile Configuration
 // Automatically applied to Prism's isolated Firefox profile without touching your main Firefox.
 
 // Enable custom userChrome.css and userContent.css
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 
-// Privacy & Prism Shield defaults
+// Privacy & Prizm Shield defaults
 user_pref("browser.contentblocking.category", "strict");
 user_pref("privacy.trackingprotection.enabled", true);
 user_pref("privacy.trackingprotection.socialtracking.enabled", true);

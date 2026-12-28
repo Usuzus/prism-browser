@@ -1,4 +1,4 @@
-"""Launch Prism Browser on the real Firefox (Gecko) engine with custom UI, privacy user.js, and WebExtension."""
+"""Launch Prizm Browser on the real Firefox (Gecko) engine with custom UI, privacy user.js, and WebExtension."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def find_firefox() -> str | None:
 
 
 def package_extension(output_path: Path | None = None) -> Path:
-    """Zip the Prism Shield WebExtension into an installable Firefox .xpi package."""
+    """Zip the Prizm Shield WebExtension into an installable Firefox .xpi package."""
     dest = Path(output_path) if output_path else XPI_PATH
     dest.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -109,7 +109,7 @@ def run_firefox(
 
     xpi = package_extension()
     print(f"Prism Firefox profile ready: {prof}")
-    print(f"Prism Shield extension (.xpi): {xpi}")
+    print(f"Prizm Shield extension (.xpi): {xpi}")
     print("Note: this XPI is unsigned. Use Firefox ESR/Developer/Nightly or an "
           "explicitly unbranded build; stock Release/Beta requires an AMO-signed XPI.")
 

@@ -1,4 +1,7 @@
-# Prism Browser
+# Prizm Browser
+
+**Prizm Browser** is an independent browser project by **Abdelrahman HomeLabs**,
+built around Mozilla Firefox ESR and Gecko, with its own browser UI and privacy tools.
 
 A zero-dependency, multi-mode browser suite written in pure Python 3 + vanilla HTML/CSS/JS that brings together **all four browser experiences** and **every major browser feature** on top of one shared core.
 
@@ -11,7 +14,7 @@ A zero-dependency, multi-mode browser suite written in pure Python 3 + vanilla H
      - **Proxy** — loads real websites through the local ad/tracker-stripping HTTP proxy inside an iframe
      - **Sandbox** — live split HTML/CSS editor wired straight into `PrismEngine`
    - Full **DevTools Drawer** (`F12`): Elements + Computed Styles + Box Model diagram, Source, CSS Rules, Network/Blocked Requests, Layout Box Overlay + Display List, and interactive Console
-   - Built-in interactive pages: New Tab (clock, greeting, background presets, pinned shortcuts, stats), Bookmarks, History, Downloads, Prism Shield (ad/tracker blocker + custom rules + allowlist), Settings (dark/light themes + 6 accents), and Help
+   - Built-in interactive pages: New Tab (clock, greeting, background presets, pinned shortcuts, stats), Bookmarks, History, Downloads, Prizm Shield (ad/tracker blocker + custom rules + allowlist), Settings (dark/light themes + 6 accents), and Help
 
 2. **From-Scratch Browser Engine** (`python3 -m prism engine <url>`)
    - `prism/core/html_parser.py` — custom HTML tokenizer, void/raw-text handling, auto-closing, entity decoding, DOM tree, selector queries
@@ -36,6 +39,13 @@ A zero-dependency, multi-mode browser suite written in pure Python 3 + vanilla H
 # 1. Launch the Web Browser UI (default)
 python3 -m prism web --port 8765
 
+# Launch Prizm in your installed Firefox (the real Gecko browser engine)
+python3 -m prism firefox
+
+# Build a portable Firefox ESR bundle
+python3 -m prism firefox --pack
+./firefox-fork/package-prebuilt.sh --download --channel esr
+
 # 2. Launch the Terminal TUI browser
 python3 -m prism tui prism://engine-demo
 
@@ -57,7 +67,7 @@ python3 -m prism desktop
 - Multi-tab browsing + back/forward/reload/home
 - Persistent SQLite bookmarks, history, downloads, settings, shortcuts, custom block rules & allowlist (`~/.prism-browser/profile.db`)
 - True **Incognito / Private mode** (in-memory database + isolated cookie jar — leaves zero trace on disk)
-- **Prism Shield** ad & tracker blocker (domain/pattern/allow rules, cosmetic ad-banner hiding, UTM/fbclid tracking-param stripping)
+- **Prizm Shield** ad & tracker blocker (domain/pattern/allow rules, cosmetic ad-banner hiding, UTM/fbclid tracking-param stripping)
 - Download manager with progress status, file size, safe filename sanitization, and collision handling
 - DevTools / View Source / Box Model visualizer
 - Dark & Light themes, 6 accent colors, and customizable New Tab page
@@ -71,8 +81,8 @@ python3 -m unittest discover -s tests -v
 ## Firefox / Gecko Browser
 
 The standalone Gecko path uses real Firefox, not Chromium. The recommended
-cloud build is a portable Firefox ESR repack with Prism's isolated profile,
-policies, theme, and Prism Shield extension. Stock Firefox Release/Beta requires
+cloud build is a portable Firefox ESR repack with Prizm's isolated profile,
+policies, theme, and Prizm Shield extension. Stock Firefox Release/Beta requires
 an AMO-signed XPI; ESR supports the bundled unsigned development XPI with the
 signature preference disabled. See [firefox-fork/README.md](firefox-fork/README.md)
 for the Linux/Windows commands, source-build mode, signing rules, and GitHub

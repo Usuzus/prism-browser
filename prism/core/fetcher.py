@@ -91,7 +91,7 @@ class Fetcher:
         self._opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookie_jar))
 
     def _user_agent(self) -> str:
-        return str(self.store.get_setting("user_agent", "PrismBrowser/1.0"))
+        return str(self.store.get_setting("user_agent", "PrizmBrowser/1.0"))
 
     def fetch(self, url: str, allow_blocked: bool = False, resource_type: str = "document") -> FetchResult:
         t0 = time.perf_counter()
@@ -151,7 +151,7 @@ class Fetcher:
             if decision.blocked:
                 elapsed = (time.perf_counter() - t0) * 1000
                 msg = f"""<!DOCTYPE html>
-<html><head><title>Blocked by Prism Shield</title>
+<html><head><title>Blocked by Prizm Shield</title>
 <style>
 body {{ font-family: system-ui, sans-serif; background: #14121f; color: #f1f5f9; padding: 48px 24px; }}
 .card {{ max-width: 600px; margin: 0 auto; background: #1e1b2e; border: 1px solid #ef4444; border-radius: 12px; padding: 28px; }}
@@ -161,7 +161,7 @@ a {{ color: #818cf8; }}
 </style></head>
 <body><div class="card">
 <h1>🛡 Request Blocked</h1>
-<p>Prism Shield blocked navigation to <strong>{host}</strong> because it matched filter rule:</p>
+<p>Prizm Shield blocked navigation to <strong>{host}</strong> because it matched filter rule:</p>
 <p><code>{decision.rule}</code></p>
 <p><a href="prism://blocked">Open Ad Blocker Dashboard</a> · <a href="prism://newtab">Return to New Tab</a></p>
 </div></body></html>"""

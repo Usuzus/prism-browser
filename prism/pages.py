@@ -107,7 +107,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         body = f"""
         <div class="hero">
           <h1>{greeting}</h1>
-          <p>Prism Browser combines a from-scratch HTML/CSS/layout engine, a terminal TUI browser, a desktop launcher, and a full modern web browser UI.</p>
+          <p>Prizm Browser combines a from-scratch HTML/CSS/layout engine, a terminal TUI browser, a desktop launcher, and a full modern web browser UI.</p>
           <p class="muted">Shield: {'ON' if blocker.enabled else 'OFF'} · {blocker.rule_count} rules · {stats['blocked_count']} blocked · {stats['history_count']} visited · {stats['bookmarks_count']} bookmarks</p>
         </div>
         {incognito_note}
@@ -129,12 +129,12 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
           </p>
         </div>
         """
-        return _wrap_page("New Tab — Prism Browser", body, dark), 200
+        return _wrap_page("New Tab — Prizm Browser", body, dark), 200
 
     if name == "welcome":
         body = """
         <div class="hero">
-          <h1>Welcome to Prism Browser</h1>
+          <h1>Welcome to Prizm Browser</h1>
           <p>One modular Python codebase powering <strong>four complete browsing experiences</strong> with zero external installs required.</p>
         </div>
         <div class="row">
@@ -159,10 +159,10 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         </div>
         <blockquote>Tip: Try opening <a href="prism://engine-demo">prism://engine-demo</a> and toggle DevTools to inspect the live DOM tree, matched CSS rules, and layout boxes!</blockquote>
         """
-        return _wrap_page("Welcome to Prism Browser", body, dark), 200
+        return _wrap_page("Welcome to Prizm Browser", body, dark), 200
 
     if name in {"engine-demo", "demo"}:
-        # Deliberately includes sample ad/tracker URLs & ad-banner container so Prism Shield demonstrates live blocking!
+        # Deliberately includes sample ad/tracker URLs & ad-banner container so Prizm Shield demonstrates live blocking!
         body = """
         <div class="hero">
           <h1>Prism Engine Showcase</h1>
@@ -170,7 +170,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
         </div>
         <script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
         <img src="https://pixel.facebook.com/tr?id=123456" alt="tracker" />
-        <div class="ad-banner"><p>Simulated Ad Banner — Prism Shield should block this element!</p></div>
+        <div class="ad-banner"><p>Simulated Ad Banner — Prizm Shield should block this element!</p></div>
         <div class="card">
           <h2>Typography &amp; Inline Formatting</h2>
           <p>Prism handles <strong>bold text</strong>, <em>italic text</em>, <code>inline code</code>, <mark>highlighted spans</mark>, and clickable <a href="prism://welcome">internal links</a> or <a href="https://example.com">external web links</a>.</p>
@@ -288,7 +288,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
             for b in logs
         ) or '<tr><td colspan="4">No trackers blocked yet. Visit <a href="prism://engine-demo">Engine Demo</a> to test Shield!</td></tr>'
         body = f"""
-        <h1>🛡 Prism Shield — Ad &amp; Tracker Blocker</h1>
+        <h1>🛡 Prizm Shield — Ad &amp; Tracker Blocker</h1>
         <div class="ok">
           <p>Status: <strong>{'Enabled' if blocker.enabled else 'Disabled'}</strong> · Active Rules: <strong>{blocker.rule_count}</strong> · Total Blocked: <strong>{len(logs)}</strong></p>
         </div>
@@ -320,7 +320,7 @@ def render_internal_page(url: str, store: "ProfileStore", blocker: "AdBlocker") 
 
     if name == "help":
         body = """
-        <h1>Prism Browser Help &amp; Shortcuts</h1>
+        <h1>Prizm Browser Help &amp; Shortcuts</h1>
         <div class="card">
           <h2>Web Browser UI Shortcuts</h2>
           <ul>
@@ -359,7 +359,7 @@ python3 -m prism tui [url]
 python3 -m prism engine &lt;url&gt; --dump text|dom|css|layout|svg</pre>
         </div>
         """
-        return _wrap_page("Help — Prism Browser", body, dark), 200
+        return _wrap_page("Help — Prizm Browser", body, dark), 200
 
     body = f"""
     <h1>404 — Unknown internal page</h1>

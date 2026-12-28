@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Build Prism Browser as a standalone fork of Mozilla Firefox (Gecko) — Linux/WSL.
+# Build Prizm Browser as a standalone fork of Mozilla Firefox (Gecko) — Linux/WSL.
 #
 # Full builds compile Gecko and need a large disk/toolchain. Artifact builds
 # download matching prebuilt C++/Rust components and are limited to JS/HTML/CSS
 # and string/branding changes; they cannot change compiled source code.
 #
 # Usage:
-#   ./build.sh              # clone Firefox ESR & build standalone Prism Browser
+#   ./build.sh              # clone Firefox ESR & build standalone Prizm Browser
 #   ./build.sh --artifact   # UI/branding build using prebuilt Gecko components
 #
 # PRISM_FF_BRANCH selects the Firefox source branch (default: esr153).
@@ -38,14 +38,24 @@ if [[ $# -gt 0 ]]; then
   exit 2
 fi
 
-echo "==> Prism Browser (Firefox/Gecko Fork Builder)"
+# Keep paths stable when the build changes its working directory below.
+[[ "$SRC_DIR" == /* ]] || SRC_DIR="$PWD/$SRC_DIR"
+[[ "$XPI_PATH" == /* ]] || XPI_PATH="$PWD/$XPI_PATH"
+
+echo "==> Prizm Browser (Firefox/Gecko Fork Builder)"
 echo "    Source dir: $SRC_DIR"
 echo "    Branch:     $BRANCH"
 echo "    Build mode: $([[ "$ARTIFACT_MODE" -eq 1 ]] && echo artifact || echo full)"
 
 FREE_GB="$(df -BG "$SCRIPT_DIR" | awk 'NR==2 {gsub("G","",$4); print $4}')"
-if [[ "$ARTIFACT_MODE" -eq 0 && "$FREE_GB" -lt 45 ]]; then
+if [[ "$ARTIFACT_MODE" -eq 0 && "$FREE_GB" =~ ^[0-9]+$ && "$FREE_GB" -lt 45 ]]; then
   echo "WARNING: Only ${FREE_GB} GB free. A full Gecko build normally needs ~50 GB free disk space." >&2
+fi
+
+if [[ ! -f "$XPI_PATH" ]]; then
+  echo "Prizm Shield XPI not found: $XPI_PATH" >&2
+  echo "Run 'python3 -m prism firefox --pack' from the repository root first." >&2
+  exit 1
 fi
 
 # 1. Clone Mozilla Firefox source (shallow clone for speed).
@@ -53,13 +63,13 @@ if [[ ! -d "$SRC_DIR/.git" ]]; then
   echo "==> Cloning Mozilla Firefox ($BRANCH)..."
   git clone --depth 1 --branch "$BRANCH" https://github.com/mozilla-firefox/firefox.git "$SRC_DIR"
 else
-  echo "==> Existing Firefox source found at $SRC_DIR"
-fi
-
-if [[ ! -f "$XPI_PATH" ]]; then
-  echo "Prism Shield XPI not found: $XPI_PATH" >&2
-  echo "Run 'python3 -m prism firefox --pack' from the repository root first." >&2
-  exit 1
+  CURRENT_BRANCH="$(git -C "$SRC_DIR" branch --show-current)"
+  if [[ -n "$CURRENT_BRANCH" && "$CURRENT_BRANCH" != "$BRANCH" ]]; then
+    echo "Firefox source checkout is on '$CURRENT_BRANCH', but '$BRANCH' was requested." >&2
+    echo "Set PRISM_FF_SRC to a separate checkout path to build another branch." >&2
+    exit 1
+  fi
+  echo "==> Reusing Firefox source at $SRC_DIR"
 fi
 
 xpi_has_signature() {
@@ -93,7 +103,7 @@ IS_NIGHTLY=0
 # Firefox requires signing for non-ESR release/beta milestones. Do not create
 # a bundle that silently contains an extension the browser will reject.
 if [[ "$XPI_IS_SIGNED" -eq 0 && "$IS_ESR" -eq 0 && "$IS_NIGHTLY" -eq 0 && "$ALLOW_UNSIGNED" != "1" ]]; then
-  echo "Unsigned Prism Shield requires an ESR or Nightly source build." >&2
+  echo "Unsigned Prizm Shield requires an ESR or Nightly source build." >&2
   echo "Choose an ESR/Nightly branch, provide PRISM_XPI with an AMO-signed XPI," >&2
   echo "or explicitly set PRISM_ALLOW_UNSIGNED=1 for a private non-ESR fork." >&2
   exit 1
@@ -102,7 +112,7 @@ if [[ "$ALLOW_UNSIGNED" == "1" && "$XPI_IS_SIGNED" -eq 0 && "$IS_ESR" -eq 0 && "
   echo "WARNING: PRISM_ALLOW_UNSIGNED=1 disables add-on signing enforcement for this fork." >&2
 fi
 
-# 2. Apply Prism branding without deleting an existing source directory.
+# 2. Apply Prizm branding without deleting an existing source directory.
 BRAND_DST="$SRC_DIR/browser/branding/prism"
 mkdir -p "$BRAND_DST/locales/en-US"
 cp -r "$SRC_DIR/browser/branding/unofficial/." "$BRAND_DST/"
@@ -127,13 +137,18 @@ elif [[ "$XPI_IS_SIGNED" -eq 1 && "$IS_ESR" -eq 0 && "$IS_NIGHTLY" -eq 0 ]]; the
   echo "ac_add_options --allow-addon-sideload" >> "$SRC_DIR/mozconfig"
 fi
 
-# 4. Apply custom patches. Conflicts are errors, not warnings: continuing can
-# produce a browser with only part of the requested changes.
+# 4. Apply custom patches. Skip patches already applied by an earlier build;
+# conflicts are errors, not warnings, because partial builds are misleading.
 if [[ -d "$SCRIPT_DIR/patches" ]]; then
   shopt -s nullglob
   for patch in "$SCRIPT_DIR/patches"/*.patch; do
     echo "==> Applying patch: $(basename "$patch")"
-    git -C "$SRC_DIR" apply "$patch"
+    if git -C "$SRC_DIR" apply --reverse --check "$patch" >/dev/null 2>&1; then
+      echo "    Already applied; skipping."
+    else
+      git -C "$SRC_DIR" apply --check "$patch"
+      git -C "$SRC_DIR" apply "$patch"
+    fi
   done
   shopt -u nullglob
 fi
@@ -148,7 +163,7 @@ else
 fi
 ./mach build
 
-# 6. Add Prism policies, profile defaults, and the extension before packaging.
+# 6. Add Prizm policies, profile defaults, and the extension before packaging.
 DIST_BIN="$SRC_DIR/obj-prism/dist/bin"
 if [[ ! -d "$DIST_BIN" ]]; then
   echo "Firefox build did not produce $DIST_BIN" >&2
@@ -172,7 +187,7 @@ fi
 cp -f "$REPO_ROOT/prism/firefox/userChrome.css" "$DIST_BIN/prism-profile/chrome/userChrome.css"
 cp -f "$REPO_ROOT/prism/firefox/userContent.css" "$DIST_BIN/prism-profile/chrome/userContent.css"
 
-cat > "$DIST_BIN/launch-prism.sh" <<'EOF'
+cat > "$DIST_BIN/launch-prizm.sh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -181,31 +196,35 @@ mkdir -p "$PROFILE/chrome"
 cp -f "$HERE/prism-profile/user.js" "$PROFILE/user.js"
 cp -f "$HERE/prism-profile/chrome/userChrome.css" "$PROFILE/chrome/userChrome.css"
 cp -f "$HERE/prism-profile/chrome/userContent.css" "$PROFILE/chrome/userContent.css"
-if [[ -x "$HERE/prism" ]]; then
+if [[ -x "$HERE/prizm" ]]; then
+  BROWSER="$HERE/prizm"
+elif [[ -x "$HERE/prism" ]]; then
   BROWSER="$HERE/prism"
 elif [[ -x "$HERE/firefox" ]]; then
   BROWSER="$HERE/firefox"
 else
-  echo "Could not find the Prism/Firefox executable in $HERE" >&2
+  echo "Could not find the Prizm/Firefox executable in $HERE" >&2
   exit 1
 fi
 exec "$BROWSER" -no-remote -profile "$PROFILE" "$@"
 EOF
-chmod +x "$DIST_BIN/launch-prism.sh"
+chmod +x "$DIST_BIN/launch-prizm.sh"
 
 ./mach package
 
-if [[ -x "$DIST_BIN/prism" ]]; then
+if [[ -x "$DIST_BIN/prizm" ]]; then
+  PRISM_BINARY="prizm"
+elif [[ -x "$DIST_BIN/prism" ]]; then
   PRISM_BINARY="prism"
 elif [[ -x "$DIST_BIN/firefox" ]]; then
   PRISM_BINARY="firefox"
 else
-  echo "Could not find the Prism/Firefox executable in $DIST_BIN" >&2
+  echo "Could not find the Prizm/Firefox executable in $DIST_BIN" >&2
   exit 1
 fi
 
 echo ""
-echo "==> Done! Launch your standalone Prism Browser with:"
-echo "    $DIST_BIN/launch-prism.sh"
+echo "==> Done! Launch your standalone Prizm Browser with:"
+echo "    $DIST_BIN/launch-prizm.sh"
 echo "    Packaged browser binary: $DIST_BIN/$PRISM_BINARY"
 echo "    Installers/archives are in $SRC_DIR/obj-prism/dist/"

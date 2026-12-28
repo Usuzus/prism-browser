@@ -1,4 +1,4 @@
-/* Prism Browser Web UI — Full Multi-Tab Browser + Engine Canvas + DevTools */
+/* Prizm Browser Web UI — Full Multi-Tab Browser + Engine Canvas + DevTools */
 (() => {
   "use strict";
 
@@ -20,7 +20,7 @@
     <h1>Hello from PrismEngine!</h1>
     <p>Edit this HTML &amp; CSS live to watch the <strong>from-scratch parser, style cascade, layout engine, and painter</strong> re-render in real time.</p>
   </div>
-  <div class="ad-banner"><p>Simulated ad banner blocked by Prism Shield!</p></div>
+  <div class="ad-banner"><p>Simulated ad banner blocked by Prizm Shield!</p></div>
   <div class="grid">
     <div class="box">
       <p class="tag">Step 1 · Parse</p>
@@ -260,7 +260,7 @@
         bookmarks: "Bookmarks",
         history: "History",
         downloads: "Downloads",
-        blocked: "Prism Shield",
+        blocked: "Prizm Shield",
         settings: "Settings",
         help: "Help",
       }[name] || "Prism";
@@ -496,7 +496,7 @@
     el.innerHTML = `
       <div class="newtab-wrap bg-${esc(bg)}">
         ${state.settings.show_clock !== false ? `<div id="nt-clock" class="nt-clock">${timeStr}</div>` : ""}
-        <div class="nt-greeting">${esc(tab?.incognito ? "Private Incognito Session" : state.settings.newtab_greeting || "Welcome to Prism")}</div>
+        <div class="nt-greeting">${esc(tab?.incognito ? "Private Incognito Session" : state.settings.newtab_greeting || "Welcome to Prizm")}</div>
         <form id="nt-search-form" class="nt-search-box">
           <input id="nt-search-input" type="text" placeholder="Search the web or enter URL (try prism://engine-demo)" />
           <button type="submit" class="pill-btn primary">Go</button>
@@ -748,7 +748,7 @@
         .join("");
       el.innerHTML = `<div class="page-container">
         <div class="page-header">
-          <h1>🛡 Prism Shield — Ad &amp; Tracker Blocker</h1>
+          <h1>🛡 Prizm Shield — Ad &amp; Tracker Blocker</h1>
           <div class="form-row">
             <button id="btn-toggle-shield-pg" class="pill-btn ${data.enabled ? "primary" : ""}">${data.enabled ? "Shield Enabled" : "Shield Disabled"}</button>
             <button id="btn-clear-blocked" class="pill-btn danger">Clear Log</button>
@@ -914,7 +914,7 @@
 
     // Help
     el.innerHTML = `<div class="page-container">
-      <div class="page-header"><h1>Prism Browser Help</h1></div>
+      <div class="page-header"><h1>Prizm Browser Help</h1></div>
       <div class="card">
         <h3>Keyboard Shortcuts</h3>
         <table class="data-table"><tbody>
@@ -1210,7 +1210,7 @@
       let host = "";
       try { host = new URL(t.url).hostname; } catch (_) {}
       pop.innerHTML = `
-        <h4>🛡 Prism Shield</h4>
+        <h4>🛡 Prizm Shield</h4>
         <p>${state.shield.enabled ? "Blocking ads, trackers &amp; UTM params." : "Shield is currently paused."}</p>
         <div class="shield-row"><span>Blocked on this page</span><strong>${t?.blockedCount || 0}</strong></div>
         <div class="shield-row"><span>Active filter rules</span><strong>${state.shield.rule_count || 0}</strong></div>
@@ -1225,7 +1225,7 @@
         state.shield.enabled = res.enabled;
         pop.classList.add("hidden");
         updateToolbar();
-        toast(res.enabled ? "Prism Shield enabled" : "Prism Shield paused");
+        toast(res.enabled ? "Prizm Shield enabled" : "Prizm Shield paused");
       });
       const allowBtn = pop.querySelector("#pop-allow-host");
       if (allowBtn && host) {

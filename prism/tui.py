@@ -1,4 +1,4 @@
-"""Interactive terminal / text-based web browser (curses TUI) for Prism Browser."""
+"""Interactive terminal / text-based web browser (curses TUI) for Prizm Browser."""
 
 from __future__ import annotations
 
@@ -127,7 +127,7 @@ class PrismTUI:
                 "  y / D         Open History / Download current page",
                 "  s             View raw HTML source",
                 "  i             Inspect DOM, CSS rules & layout metrics",
-                "  a             Toggle Prism Shield (ad/tracker blocker)",
+                "  a             Toggle Prizm Shield (ad/tracker blocker)",
                 "  T             Toggle Dark / Light theme",
                 "  ?             Toggle this Help screen",
                 "  q             Quit Prism TUI",
@@ -339,7 +339,7 @@ class PrismTUI:
                 self._rebuild_lines(tab, w)
             elif ch == ord("a"):
                 blocker.enabled = not blocker.enabled
-                self.status_msg = f"Prism Shield {'ENABLED' if blocker.enabled else 'DISABLED'}"
+                self.status_msg = f"Prizm Shield {'ENABLED' if blocker.enabled else 'DISABLED'}"
                 if tab.page:
                     self.navigate(tab.url, push_history=False, width=w)
             elif ch == ord("T"):

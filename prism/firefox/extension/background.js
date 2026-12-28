@@ -1,4 +1,4 @@
-/* Prism Shield — Native Firefox (Gecko) Ad & Tracker Blocker */
+/* Prizm Shield — Native Firefox (Gecko) Ad & Tracker Blocker */
 "use strict";
 
 const DEFAULT_BLOCK_DOMAINS = [

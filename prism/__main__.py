@@ -1,4 +1,4 @@
-"""Unified CLI entrypoint for Prism Browser (`python3 -m prism`)."""
+"""Unified CLI entrypoint for Prizm Browser (`python3 -m prism`)."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def _cmd_firefox(args: argparse.Namespace) -> None:
 
     if args.pack:
         out = package_extension()
-        print(f"Packaged Prism Shield WebExtension: {out}")
+        print(f"Packaged Prizm Shield WebExtension: {out}")
         return
     if args.check:
         print(f"Detected Firefox binary: {find_firefox() or 'not found'}")
@@ -109,9 +109,9 @@ def _cmd_engine(args: argparse.Namespace) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="prism",
-        description="Prism Browser — Web UI, Desktop Launcher, Terminal TUI, and From-Scratch Engine",
+        description="Prizm Browser by Abdelrahman HomeLabs — Gecko browser UI, Desktop Launcher, Terminal TUI, and Engine",
     )
-    parser.add_argument("--version", action="version", version=f"Prism Browser {__version__}")
+    parser.add_argument("--version", action="version", version=f"Prizm Browser {__version__}")
     sub = parser.add_subparsers(dest="command")
 
     p_web = sub.add_parser("web", help="Launch the Web-based Browser UI & local proxy server")
@@ -135,12 +135,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_desk.add_argument("--check", action="store_true", help="Print detected backend and exit")
     p_desk.set_defaults(func=_cmd_desktop)
 
-    p_ff = sub.add_parser("firefox", help="Launch Prism on the REAL Firefox (Gecko) engine")
+    p_ff = sub.add_parser("firefox", help="Launch Prizm on the real Firefox (Gecko) engine")
     p_ff.add_argument("url", nargs="?", default="https://www.google.com", help="Initial URL")
     p_ff.add_argument("--profile", default=None, help="Custom Firefox profile directory")
     p_ff.add_argument("--incognito", action="store_true", help="Launch in Firefox Private Window")
     p_ff.add_argument("--prepare-only", action="store_true", help="Build profile & .xpi without launching")
-    p_ff.add_argument("--pack", action="store_true", help="Package Prism Shield extension as .xpi")
+    p_ff.add_argument("--pack", action="store_true", help="Package Prizm Shield extension as .xpi")
     p_ff.add_argument("--check", action="store_true", help="Print detected Firefox binary and exit")
     p_ff.set_defaults(func=_cmd_firefox)
 

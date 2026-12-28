@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Zero-compile standalone Prism Browser packager for low-spec laptops.
-# Repackages a prebuilt Mozilla Firefox (Gecko) archive with Prism policies,
-# UI theme (userChrome.css), privacy defaults, and the Prism Shield WebExtension.
+# Zero-compile standalone Prizm Browser packager for low-spec laptops.
+# Repackages a prebuilt Mozilla Firefox (Gecko) archive with Prizm policies,
+# UI theme (userChrome.css), privacy defaults, and the Prizm Shield WebExtension.
 #
 # The default download is Firefox ESR. ESR can load the bundled unsigned
 # development XPI; stock Release/Beta Firefox requires an AMO-signed XPI.
@@ -14,7 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-OUT_DIR="$SCRIPT_DIR/dist/PrismBrowser"
+OUT_DIR="$SCRIPT_DIR/dist/PrizmBrowser"
 CHANNEL="${PRISM_FIREFOX_CHANNEL:-esr}"
 XPI_PATH="${PRISM_XPI:-$REPO_ROOT/prism/firefox/prism-shield.xpi}"
 DOWNLOAD=0
@@ -131,7 +131,7 @@ if [[ -z "$ARCHIVE" || ! -f "$ARCHIVE" ]]; then
   exit 2
 fi
 if [[ ! -f "$XPI_PATH" ]]; then
-  echo "Prism Shield XPI not found: $XPI_PATH" >&2
+  echo "Prizm Shield XPI not found: $XPI_PATH" >&2
   echo "Run 'python3 -m prism firefox --pack' from the repository root first." >&2
   exit 1
 fi
@@ -150,7 +150,7 @@ if [[ ! -x "$OUT_DIR/firefox" ]]; then
   exit 1
 fi
 
-echo "==> Applying Prism policies, theme, and Prism Shield extension..."
+echo "==> Applying Prizm policies, theme, and Prizm Shield extension..."
 mkdir -p "$OUT_DIR/distribution/extensions" "$OUT_DIR/defaults/pref" "$OUT_DIR/prism-profile/chrome"
 
 cp -f "$SCRIPT_DIR/distribution/policies.json" "$OUT_DIR/distribution/policies.json"
@@ -173,7 +173,7 @@ fi
 cp -f "$REPO_ROOT/prism/firefox/userChrome.css" "$OUT_DIR/prism-profile/chrome/userChrome.css"
 cp -f "$REPO_ROOT/prism/firefox/userContent.css" "$OUT_DIR/prism-profile/chrome/userContent.css"
 
-cat > "$OUT_DIR/launch-prism.sh" <<'EOF'
+cat > "$OUT_DIR/launch-prizm.sh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -185,12 +185,12 @@ cp -f "$HERE/prism-profile/chrome/userChrome.css" "$PROFILE/chrome/userChrome.cs
 cp -f "$HERE/prism-profile/chrome/userContent.css" "$PROFILE/chrome/userContent.css"
 exec "$HERE/firefox" -no-remote -profile "$PROFILE" "$@"
 EOF
-chmod +x "$OUT_DIR/launch-prism.sh"
+chmod +x "$OUT_DIR/launch-prizm.sh"
 
 echo ""
-echo "==> Done! Firefox $CHANNEL bundle created with Prism Shield."
-echo "    Launch Prism Browser (Gecko) with:"
-echo "      $OUT_DIR/launch-prism.sh"
+echo "==> Done! Firefox $CHANNEL bundle created with Prizm Shield."
+echo "    Launch Prizm Browser (Gecko) with:"
+echo "      $OUT_DIR/launch-prizm.sh"
 if [[ "$CHANNEL" == "release" ]]; then
   echo "    Release channel: XPI signature metadata was detected; verify the AMO signature before distribution."
 else

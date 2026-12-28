@@ -1,15 +1,15 @@
-# Prism Browser — mozconfig for building from Firefox (Gecko) source
+# Prizm Browser — mozconfig for building from Firefox (Gecko) source
 # Based on real Mozilla Firefox / mozilla-central ./mach build flags.
 
 ac_add_options --enable-application=browser
 ac_add_options --enable-release
 ac_add_options --enable-optimize
 
-# Custom Prism Browser identity
-mk_add_options MOZ_APP_DISPLAYNAME="Prism Browser"
-export MOZ_APP_DISPLAYNAME="Prism Browser"
+# Custom Prizm Browser identity
+mk_add_options MOZ_APP_DISPLAYNAME="Prizm Browser"
+export MOZ_APP_DISPLAYNAME="Prizm Browser"
 # MOZ_APP_BASENAME controls the application/profile identity. build.sh
-# detects whether this Firefox branch names the executable prism or firefox.
+# detects whether this Firefox branch names the executable prizm, prism, or firefox.
 ac_add_options --with-app-basename=PrismBrowser
 ac_add_options --with-branding=browser/branding/prism
 

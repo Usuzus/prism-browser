@@ -1,4 +1,4 @@
-"""Comprehensive unit and integration tests for Prism Browser."""
+"""Comprehensive unit and integration tests for Prizm Browser."""
 
 from __future__ import annotations
 
@@ -228,6 +228,7 @@ class TestFetcherAndEngine(unittest.TestCase):
                 self.assertIn("newtab.html", names)
                 self.assertIn("popup.html", names)
                 manifest = json.loads(zf.read("manifest.json"))
+                self.assertEqual(manifest["name"], "Prizm Browser Companion & Shield")
                 self.assertEqual(manifest["browser_specific_settings"]["gecko"]["id"], EXTENSION_ID)
 
             prof = prepare_profile(Path(tmp) / "ff-profile")
@@ -261,11 +262,12 @@ class TestWebServerAPI(unittest.TestCase):
                 # Static UI loads
                 with urllib.request.urlopen(f"{base}/") as r:
                     self.assertEqual(r.status, 200)
-                    self.assertIn(b"Prism Browser", r.read())
+                    self.assertIn(b"Prizm Browser", r.read())
 
                 # Health + bootstrap
                 health = json.loads(urllib.request.urlopen(f"{base}/api/health").read())
                 self.assertTrue(health["ok"])
+                self.assertEqual(health["app"], "Prizm Browser")
                 boot = json.loads(urllib.request.urlopen(f"{base}/api/bootstrap").read())
                 self.assertIn("settings", boot)
 
