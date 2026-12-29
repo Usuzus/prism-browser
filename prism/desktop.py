@@ -33,7 +33,8 @@ def chromium_webengine_backend() -> str | None:
     for package in ("PyQt6", "PySide6"):
         try:
             __import__(f"{package}.QtWebEngineWidgets")
-        except (ImportError, OSError):
+        except (ImportError, OSError) as exc:
+            print(f"{package} QtWebEngine could not be loaded: {exc}", file=sys.stderr)
             continue
         return package
     return None
