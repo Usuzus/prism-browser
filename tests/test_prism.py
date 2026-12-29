@@ -211,6 +211,37 @@ class TestChromiumEdition(unittest.TestCase):
 
 
 class TestFirefoxEdition(unittest.TestCase):
+    def test_source_build_chunk_marks_success_and_skips_completed_work(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            marker = root / "build-complete"
+            invoked = root / "mach-invoked"
+            mach = source / "mach"
+            mach.write_text(f"#!/bin/sh\necho built >> '{invoked}'\n", encoding="utf-8")
+            mach.chmod(0o755)
+            env = {**os.environ, "PRISM_FF_SRC": str(source)}
+
+            subprocess.run(
+                ["bash", str(repo / "firefox-fork" / "build-chunk.sh"), str(marker)],
+                env=env,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            subprocess.run(
+                ["bash", str(repo / "firefox-fork" / "build-chunk.sh"), str(marker)],
+                env=env,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertTrue(marker.is_file())
+            self.assertEqual(invoked.read_text(encoding="utf-8").splitlines(), ["built"])
+
     def test_source_fork_contains_compiled_prizm_branding_assets(self) -> None:
         repo = Path(__file__).resolve().parents[1]
         branding = repo / "firefox-fork" / "branding" / "prism"

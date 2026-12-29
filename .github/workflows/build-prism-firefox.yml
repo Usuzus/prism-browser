@@ -48,15 +48,72 @@ jobs:
           done
           df -h /
 
-      - name: Compile Prizm Firefox source fork (Linux x64)
+      - name: Prepare compiled Prizm Firefox source fork
         if: inputs.mode == 'source-fork'
         env:
           PRISM_FF_BRANCH: ${{ inputs.branch }}
+        run: |
+          chmod +x firefox-fork/build.sh firefox-fork/build-chunk.sh firefox-fork/build-single-linux.sh
+          ./firefox-fork/build.sh --prepare-only
+
+      - name: Compile Firefox source (slice 1 of 6)
+        if: inputs.mode == 'source-fork'
+        timeout-minutes: 45
+        env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
+        run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
+
+      - name: Compile Firefox source (slice 2 of 6)
+        if: inputs.mode == 'source-fork'
+        timeout-minutes: 45
+        env:
+          PRISM_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "2"
+        run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
+
+      - name: Compile Firefox source (slice 3 of 6)
+        if: inputs.mode == 'source-fork'
+        timeout-minutes: 45
+        env:
+          PRISM_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "2"
+        run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
+
+      - name: Compile Firefox source (slice 4 of 6)
+        if: inputs.mode == 'source-fork'
+        timeout-minutes: 45
+        env:
+          PRISM_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "2"
+        run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
+
+      - name: Compile Firefox source (slice 5 of 6)
+        if: inputs.mode == 'source-fork'
+        timeout-minutes: 45
+        env:
+          PRISM_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "2"
+        run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
+
+      - name: Compile Firefox source (slice 6 of 6)
+        if: inputs.mode == 'source-fork'
+        timeout-minutes: 45
+        env:
+          PRISM_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "2"
+        run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
+
+      - name: Package compiled Prizm Firefox source fork
+        if: inputs.mode == 'source-fork'
+        env:
+          PRISM_FF_BRANCH: ${{ inputs.branch }}
         run: |
-          chmod +x firefox-fork/build.sh firefox-fork/build-single-linux.sh
-          ./firefox-fork/build.sh
+          if [[ ! -f "$RUNNER_TEMP/prizm-gecko-build-complete" ]]; then
+            echo "Firefox source build did not complete within six build slices." >&2
+            exit 1
+          fi
+          ./firefox-fork/build.sh --package-only
           VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           ./firefox-fork/build-single-linux.sh \
             firefox-fork/firefox-source/obj-prism/dist/bin \

@@ -21,20 +21,35 @@ SRC_DIR="${PRISM_FF_SRC:-$SCRIPT_DIR/firefox-source}"
 BRANCH="${PRISM_FF_BRANCH:-esr153}"
 XPI_PATH="${PRISM_XPI:-$REPO_ROOT/prism/firefox/prism-shield.xpi}"
 ARTIFACT_MODE=0
+PREPARE_ONLY=0
+PACKAGE_ONLY=0
 ALLOW_UNSIGNED="${PRISM_ALLOW_UNSIGNED:-0}"
 
-if [[ "${1:-}" == "--artifact" ]]; then
-  ARTIFACT_MODE=1
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --artifact)
+      ARTIFACT_MODE=1
+      ;;
+    --prepare-only)
+      PREPARE_ONLY=1
+      ;;
+    --package-only)
+      PACKAGE_ONLY=1
+      ;;
+    -h|--help)
+      sed -n '2,18p' "${BASH_SOURCE[0]}"
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 2
+      ;;
+  esac
   shift
-elif [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-  sed -n '2,18p' "${BASH_SOURCE[0]}"
-  exit 0
-elif [[ $# -gt 0 ]]; then
-  echo "Unknown argument: $1" >&2
-  exit 2
-fi
-if [[ $# -gt 0 ]]; then
-  echo "Too many arguments" >&2
+done
+if [[ "$PREPARE_ONLY" -eq 1 && "$PACKAGE_ONLY" -eq 1 ]] ||
+   [[ "$ARTIFACT_MODE" -eq 1 && ( "$PREPARE_ONLY" -eq 1 || "$PACKAGE_ONLY" -eq 1 ) ]]; then
+  echo "--artifact, --prepare-only, and --package-only cannot be combined." >&2
   exit 2
 fi
 
@@ -59,17 +74,22 @@ if [[ ! -f "$XPI_PATH" ]]; then
 fi
 
 # 1. Clone Mozilla Firefox source (shallow clone for speed).
-if [[ ! -d "$SRC_DIR/.git" ]]; then
-  echo "==> Cloning Mozilla Firefox ($BRANCH)..."
-  git clone --depth 1 --branch "$BRANCH" https://github.com/mozilla-firefox/firefox.git "$SRC_DIR"
-else
-  CURRENT_BRANCH="$(git -C "$SRC_DIR" branch --show-current)"
-  if [[ -n "$CURRENT_BRANCH" && "$CURRENT_BRANCH" != "$BRANCH" ]]; then
-    echo "Firefox source checkout is on '$CURRENT_BRANCH', but '$BRANCH' was requested." >&2
-    echo "Set PRISM_FF_SRC to a separate checkout path to build another branch." >&2
-    exit 1
+if [[ "$PACKAGE_ONLY" -eq 0 ]]; then
+  if [[ ! -d "$SRC_DIR/.git" ]]; then
+    echo "==> Cloning Mozilla Firefox ($BRANCH)..."
+    git clone --depth 1 --branch "$BRANCH" https://github.com/mozilla-firefox/firefox.git "$SRC_DIR"
+  else
+    CURRENT_BRANCH="$(git -C "$SRC_DIR" branch --show-current)"
+    if [[ -n "$CURRENT_BRANCH" && "$CURRENT_BRANCH" != "$BRANCH" ]]; then
+      echo "Firefox source checkout is on '$CURRENT_BRANCH', but '$BRANCH' was requested." >&2
+      echo "Set PRISM_FF_SRC to a separate checkout path to build another branch." >&2
+      exit 1
+    fi
+    echo "==> Reusing Firefox source at $SRC_DIR"
   fi
-  echo "==> Reusing Firefox source at $SRC_DIR"
+elif [[ ! -d "$SRC_DIR/.git" ]]; then
+  echo "Firefox source checkout does not exist: $SRC_DIR" >&2
+  exit 1
 fi
 
 xpi_has_signature() {
@@ -113,6 +133,7 @@ if [[ "$ALLOW_UNSIGNED" == "1" && "$XPI_IS_SIGNED" -eq 0 && "$IS_ESR" -eq 0 && "
 fi
 
 # 2. Apply Prizm branding without deleting an existing source directory.
+if [[ "$PACKAGE_ONLY" -eq 0 ]]; then
 BRAND_DST="$SRC_DIR/browser/branding/prism"
 mkdir -p "$BRAND_DST/locales/en-US" "$BRAND_DST/content"
 cp -r "$SRC_DIR/browser/branding/unofficial/." "$BRAND_DST/"
@@ -170,16 +191,24 @@ if [[ -d "$SCRIPT_DIR/patches" ]]; then
   done
   shopt -u nullglob
 fi
+fi
 
 # 5. Build. Artifact mode needs only the source checkout and matching Mozilla
 # artifacts; avoid the full system toolchain bootstrap in that mode.
 cd "$SRC_DIR"
-if [[ "$ARTIFACT_MODE" -eq 0 ]]; then
-  ./mach --no-interactive bootstrap --application-choice=browser
-else
-  echo "==> Artifact mode: skipping full toolchain bootstrap"
+if [[ "$PACKAGE_ONLY" -eq 0 ]]; then
+  if [[ "$ARTIFACT_MODE" -eq 0 ]]; then
+    ./mach --no-interactive bootstrap --application-choice=browser
+  else
+    echo "==> Artifact mode: skipping full toolchain bootstrap"
+  fi
+  if [[ "$PREPARE_ONLY" -eq 1 ]]; then
+    ./mach configure
+    echo "==> Firefox source checkout configured and ready for incremental build steps."
+    exit 0
+  fi
+  ./mach build
 fi
-./mach build
 
 # 6. Add Prizm policies, profile defaults, and the extension before packaging.
 DIST_BIN="$SRC_DIR/obj-prism/dist/bin"
