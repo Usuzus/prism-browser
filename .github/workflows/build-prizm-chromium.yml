@@ -43,16 +43,17 @@ jobs:
             --collect-all PyQt6.QtWebEngineWidgets \
             --add-binary "$WAYLAND_SERVER:." \
             prizm_chromium.py
-          chmod +x dist/prizm-browser-chromium-linux-x64
-          dist/prizm-browser-chromium-linux-x64 --check
+          mv dist/prizm-browser-chromium-linux-x64 dist/prizm-browser-chromium-linux-x64.run
+          chmod +x dist/prizm-browser-chromium-linux-x64.run
+          dist/prizm-browser-chromium-linux-x64.run --check
           QTWEBENGINE_DISABLE_SANDBOX=1 QT_QPA_PLATFORM=offscreen \
-            dist/prizm-browser-chromium-linux-x64 --smoke
+            dist/prizm-browser-chromium-linux-x64.run --smoke
 
       - name: Upload Linux executable
         uses: actions/upload-artifact@v4
         with:
           name: prizm-browser-chromium-linux-x64
-          path: dist/prizm-browser-chromium-linux-x64
+          path: dist/prizm-browser-chromium-linux-x64.run
           if-no-files-found: error
 
   build-windows:
@@ -73,8 +74,11 @@ jobs:
       - name: Build and verify Windows executable
         shell: pwsh
         run: |
+          python tools/create_prizm_icon.py dist/prizm.ico
+          if ($LASTEXITCODE -ne 0) { throw "Could not generate the Prizm application icon." }
           pyinstaller --noconfirm --clean --onefile --windowed `
             --name prizm-browser-chromium-windows-x64 `
+            --icon dist/prizm.ico `
             --collect-all PyQt6.QtWebEngineCore `
             --collect-all PyQt6.QtWebEngineWidgets `
             prizm_chromium.py

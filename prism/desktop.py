@@ -177,8 +177,8 @@ def _newtab_html(store: ProfileStore, blocker: AdBlocker, dark: bool, incognito:
 def _launch_qt(start_url: str = "prism://newtab", window_title: str = "Prizm Browser") -> None:
     """Launch a full native Chromium/WebEngine desktop browser with tabs, incognito, Shield, and DevTools."""
     try:
-        from PyQt6.QtCore import QSize, QUrl, Qt
-        from PyQt6.QtGui import QAction, QKeySequence
+        from PyQt6.QtCore import QPointF, QSize, QUrl, Qt
+        from PyQt6.QtGui import QAction, QColor, QIcon, QKeySequence, QLinearGradient, QPainter, QPixmap, QPolygonF
         from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineUrlRequestInterceptor
         from PyQt6.QtWebEngineWidgets import QWebEngineView
         from PyQt6.QtWidgets import (
@@ -195,8 +195,17 @@ def _launch_qt(start_url: str = "prism://newtab", window_title: str = "Prizm Bro
             QVBoxLayout,
         )
     except ImportError:
-        from PySide6.QtCore import QSize, QUrl, Qt  # type: ignore
-        from PySide6.QtGui import QAction, QKeySequence  # type: ignore
+        from PySide6.QtCore import QPointF, QSize, QUrl, Qt  # type: ignore
+        from PySide6.QtGui import (  # type: ignore
+            QAction,
+            QColor,
+            QIcon,
+            QKeySequence,
+            QLinearGradient,
+            QPainter,
+            QPixmap,
+            QPolygonF,
+        )
         from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineUrlRequestInterceptor  # type: ignore
         from PySide6.QtWebEngineWidgets import QWebEngineView  # type: ignore
         from PySide6.QtWidgets import (  # type: ignore
@@ -222,6 +231,26 @@ def _launch_qt(start_url: str = "prism://newtab", window_title: str = "Prizm Bro
     app = QApplication(sys.argv)
     app.setApplicationName(window_title)
 
+    icon_image = QPixmap(64, 64)
+    icon_image.fill(Qt.GlobalColor.transparent)
+    icon_painter = QPainter(icon_image)
+    icon_painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    icon_painter.setPen(Qt.PenStyle.NoPen)
+    icon_painter.setBrush(QColor("#0f1320"))
+    icon_painter.drawRoundedRect(0, 0, 64, 64, 16, 16)
+    icon_gradient = QLinearGradient(10, 8, 54, 56)
+    icon_gradient.setColorAt(0, QColor("#6366f1"))
+    icon_gradient.setColorAt(0.55, QColor("#a855f7"))
+    icon_gradient.setColorAt(1, QColor("#ec4899"))
+    icon_painter.setBrush(icon_gradient)
+    icon_painter.drawPolygon(
+        QPolygonF([QPointF(32, 8), QPointF(54, 32), QPointF(32, 56), QPointF(10, 32)])
+    )
+    icon_painter.setBrush(QColor(15, 19, 32, 72))
+    icon_painter.drawPolygon(QPolygonF([QPointF(32, 16), QPointF(46, 32), QPointF(32, 48), QPointF(18, 32)]))
+    icon_painter.end()
+    app.setWindowIcon(QIcon(icon_image))
+
     class PrismInterceptor(QWebEngineUrlRequestInterceptor):
         def interceptRequest(self, info) -> None:  # noqa: N802
             url = info.requestUrl().toString()
@@ -239,6 +268,7 @@ def _launch_qt(start_url: str = "prism://newtab", window_title: str = "Prizm Bro
 
     win = QMainWindow()
     win.setWindowTitle(window_title)
+    win.setWindowIcon(QIcon(icon_image))
     win.resize(1280, 860)
 
     tabs = QTabWidget()

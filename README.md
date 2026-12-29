@@ -105,6 +105,8 @@ Standalone Linux and Windows Chromium executables are published with the
 They bundle the Chromium engine and do not require a separate Python install.
 The Linux executable still requires a graphical session and the host's normal
 Qt/X11 or Wayland runtime libraries.
+On Linux, run `chmod +x prizm-browser-chromium-linux-x64.run` before launching
+it. On Windows, run `prizm-browser-chromium-windows-x64.exe`.
 
 ## Firefox / Gecko Browser
 

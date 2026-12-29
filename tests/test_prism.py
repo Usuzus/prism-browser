@@ -199,6 +199,16 @@ class TestChromiumEdition(unittest.TestCase):
         self.assertIn("Chromium WebEngine backend:", result.stdout)
         self.assertIn(result.returncode, (0, 1))
 
+    def test_windows_icon_generator_writes_a_valid_icon_container(self) -> None:
+        generator = Path(__file__).resolve().parents[1] / "tools" / "create_prizm_icon.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            icon_path = Path(tmp) / "prizm.ico"
+            subprocess.run([sys.executable, str(generator), str(icon_path)], check=True)
+            icon = icon_path.read_bytes()
+        self.assertEqual(icon[:6], b"\x00\x00\x01\x00\x01\x00")
+        self.assertEqual(icon[6:10], bytes([64, 64, 0, 0]))
+        self.assertIn(b"\x89PNG\r\n\x1a\n", icon)
+
 
 class TestFetcherAndEngine(unittest.TestCase):
     def test_resolve_input_and_engine_demo(self) -> None:
