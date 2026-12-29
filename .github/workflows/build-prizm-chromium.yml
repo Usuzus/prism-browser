@@ -35,10 +35,13 @@ jobs:
 
       - name: Build and verify Linux executable
         run: |
+          WAYLAND_SERVER="$(ldconfig -p | awk '$1 == "libwayland-server.so.0" { print $NF; exit }')"
+          test -f "$WAYLAND_SERVER"
           pyinstaller --noconfirm --clean --onefile --windowed \
             --name prizm-browser-chromium-linux-x64 \
             --collect-all PyQt6.QtWebEngineCore \
             --collect-all PyQt6.QtWebEngineWidgets \
+            --add-binary "$WAYLAND_SERVER:." \
             prizm_chromium.py
           chmod +x dist/prizm-browser-chromium-linux-x64
           dist/prizm-browser-chromium-linux-x64 --check
