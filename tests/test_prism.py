@@ -242,6 +242,45 @@ class TestFirefoxEdition(unittest.TestCase):
             self.assertTrue(marker.is_file())
             self.assertEqual(invoked.read_text(encoding="utf-8").splitlines(), ["built"])
 
+    def test_source_build_chunk_stops_at_slice_limit_and_can_resume(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            marker = root / "build-complete"
+            mach = source / "mach"
+            mach.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8")
+            mach.chmod(0o755)
+            env = {
+                **os.environ,
+                "PRISM_FF_SRC": str(source),
+                "PRIZM_BUILD_SLICE_SECONDS": "1",
+                "PRIZM_BUILD_STOP_GRACE_SECONDS": "1",
+            }
+
+            result = subprocess.run(
+                ["bash", str(repo / "firefox-fork" / "build-chunk.sh"), str(marker)],
+                env=env,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            self.assertIn("next workflow slice will resume", result.stdout)
+            self.assertFalse(marker.exists())
+
+            mach.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            subprocess.run(
+                ["bash", str(repo / "firefox-fork" / "build-chunk.sh"), str(marker)],
+                env=env,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            self.assertTrue(marker.is_file())
+
     def test_source_fork_contains_compiled_prizm_branding_assets(self) -> None:
         repo = Path(__file__).resolve().parents[1]
         branding = repo / "firefox-fork" / "branding" / "prism"

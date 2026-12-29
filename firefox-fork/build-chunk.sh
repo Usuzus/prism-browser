@@ -7,16 +7,4 @@ if [[ $# -ne 1 ]]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC_DIR="${PRISM_FF_SRC:-$SCRIPT_DIR/firefox-source}"
-[[ "$SRC_DIR" == /* ]] || SRC_DIR="$PWD/$SRC_DIR"
-MARKER="$1"
-
-if [[ -f "$MARKER" ]]; then
-  echo "Firefox source build already completed."
-  exit 0
-fi
-
-cd "$SRC_DIR"
-./mach build
-touch "$MARKER"
-echo "Firefox source build completed."
+python3 "$SCRIPT_DIR/build-chunk.py" "$1"

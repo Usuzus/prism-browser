@@ -57,61 +57,55 @@ jobs:
           ./firefox-fork/build.sh --prepare-only
 
       - name: Compile Firefox source (slice 1 of 6)
-        if: ${{ !cancelled() && inputs.mode == 'source-fork' }}
+        if: inputs.mode == 'source-fork'
         timeout-minutes: 45
-        continue-on-error: true
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 2 of 6)
-        if: ${{ !cancelled() && inputs.mode == 'source-fork' }}
+        if: inputs.mode == 'source-fork'
         timeout-minutes: 45
-        continue-on-error: true
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 3 of 6)
-        if: ${{ !cancelled() && inputs.mode == 'source-fork' }}
+        if: inputs.mode == 'source-fork'
         timeout-minutes: 45
-        continue-on-error: true
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 4 of 6)
-        if: ${{ !cancelled() && inputs.mode == 'source-fork' }}
+        if: inputs.mode == 'source-fork'
         timeout-minutes: 45
-        continue-on-error: true
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 5 of 6)
-        if: ${{ !cancelled() && inputs.mode == 'source-fork' }}
+        if: inputs.mode == 'source-fork'
         timeout-minutes: 45
-        continue-on-error: true
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 6 of 6)
-        if: ${{ !cancelled() && inputs.mode == 'source-fork' }}
+        if: inputs.mode == 'source-fork'
         timeout-minutes: 45
-        continue-on-error: true
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Package compiled Prizm Firefox source fork
-        if: ${{ !cancelled() && inputs.mode == 'source-fork' }}
+        if: inputs.mode == 'source-fork'
         env:
           PRISM_FF_BRANCH: ${{ inputs.branch }}
         run: |
