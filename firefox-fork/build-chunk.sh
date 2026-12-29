@@ -17,17 +17,6 @@ if [[ -f "$MARKER" ]]; then
 fi
 
 cd "$SRC_DIR"
-set +e
-timeout --signal=INT --kill-after=60s 40m ./mach build
-BUILD_STATUS=$?
-set -e
-
-if [[ "$BUILD_STATUS" -eq 0 ]]; then
-  touch "$MARKER"
-  echo "Firefox source build completed."
-elif [[ "$BUILD_STATUS" -eq 124 ]]; then
-  echo "Build time slice ended; the next step will resume the incremental build."
-else
-  echo "Firefox source build failed with exit code $BUILD_STATUS." >&2
-  exit "$BUILD_STATUS"
-fi
+./mach build
+touch "$MARKER"
+echo "Firefox source build completed."
