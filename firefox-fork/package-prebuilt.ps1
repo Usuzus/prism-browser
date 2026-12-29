@@ -124,6 +124,12 @@ try {
         throw "The installer core/ folder did not contain firefox.exe."
     }
 
+    $PrizmIcon = Join-Path $OutDir "prizm-browser-icon.png"
+    python (Join-Path $RepoRoot "tools\create_prizm_icon.py") $PrizmIcon
+    if ($LASTEXITCODE -ne 0) { throw "Could not generate the Prizm browser icon." }
+    python (Join-Path $RepoRoot "tools\brand_firefox_bundle.py") $OutDir $PrizmIcon
+    if ($LASTEXITCODE -ne 0) { throw "Could not apply Prizm identity to the Firefox bundle." }
+
     Write-Host "==> Applying Prizm policies, theme, and Prizm Shield extension..."
     $DistExt = Join-Path $OutDir "distribution\extensions"
     $DefaultPref = Join-Path $OutDir "defaults\pref"

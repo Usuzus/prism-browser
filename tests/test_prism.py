@@ -210,6 +210,61 @@ class TestChromiumEdition(unittest.TestCase):
         self.assertIn(b"\x89PNG\r\n\x1a\n", icon)
 
 
+class TestFirefoxEdition(unittest.TestCase):
+    def test_portable_bundle_branding_sets_native_identity_and_icon(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle = root / "PrizmBrowser"
+            icon_dir = bundle / "browser" / "chrome" / "icons" / "default"
+            icon_dir.mkdir(parents=True)
+            (bundle / "application.ini").write_text(
+                "[App]\nVendor=Mozilla\nName=Firefox\nRemotingName=firefox\nVersion=1\n\n[Other]\nName=untouched\n",
+                encoding="utf-8",
+            )
+            (icon_dir / "default128.png").write_bytes(b"old Firefox icon")
+            icon = root / "prizm.png"
+            icon.write_bytes(b"Prizm icon")
+
+            subprocess.run(
+                [sys.executable, str(repo / "tools" / "brand_firefox_bundle.py"), str(bundle), str(icon)],
+                check=True,
+            )
+            app_ini = (bundle / "application.ini").read_text(encoding="utf-8")
+            branded_icon = (icon_dir / "default128.png").read_bytes()
+
+        self.assertIn("Vendor=Abdelrahman HomeLabs", app_ini)
+        self.assertIn("Name=Prizm Browser", app_ini)
+        self.assertIn("RemotingName=prizm-browser", app_ini)
+        self.assertIn("Name=untouched", app_ini)
+        self.assertEqual(branded_icon, b"Prizm icon")
+
+    def test_linux_single_file_launcher_uses_content_addressed_install(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        packager = repo / "firefox-fork" / "build-single-linux.sh"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle = root / "PrizmBrowser"
+            bundle.mkdir()
+            browser = bundle / "firefox"
+            browser.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            browser.chmod(0o755)
+            launcher = bundle / "launch-prizm.sh"
+            launcher.write_text("#!/bin/sh\necho launched\n", encoding="utf-8")
+            launcher.chmod(0o755)
+            executable = root / "prizm.run"
+            subprocess.run([str(packager), str(bundle), "1.0.0", str(executable)], check=True)
+
+            data_home = root / "data"
+            env = {**os.environ, "XDG_DATA_HOME": str(data_home)}
+            result = subprocess.run([str(executable)], env=env, capture_output=True, text=True, check=True)
+            installs = list((data_home / "abdelrahman-homelabs" / "prizm-browser").iterdir())
+
+        self.assertEqual(result.stdout.strip(), "launched")
+        self.assertEqual(len(installs), 1)
+        self.assertRegex(installs[0].name, r"^1\.0\.0-[0-9a-f]{16}$")
+
+
 class TestFetcherAndEngine(unittest.TestCase):
     def test_resolve_input_and_engine_demo(self) -> None:
         self.assertEqual(resolve_input(""), "prism://newtab")

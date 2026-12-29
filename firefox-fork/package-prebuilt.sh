@@ -150,6 +150,10 @@ if [[ ! -x "$OUT_DIR/firefox" ]]; then
   exit 1
 fi
 
+PRIZM_ICON="$OUT_DIR/prizm-browser-icon.png"
+python3 "$REPO_ROOT/tools/create_prizm_icon.py" "$PRIZM_ICON"
+python3 "$REPO_ROOT/tools/brand_firefox_bundle.py" "$OUT_DIR" "$PRIZM_ICON"
+
 echo "==> Applying Prizm policies, theme, and Prizm Shield extension..."
 mkdir -p "$OUT_DIR/distribution/extensions" "$OUT_DIR/defaults/pref" "$OUT_DIR/prism-profile/chrome"
 

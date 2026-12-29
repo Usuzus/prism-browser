@@ -7,8 +7,9 @@ distinct products; the workflow names them explicitly.
 
 `package-prebuilt.sh` and `package-prebuilt.ps1` download Mozilla's Firefox ESR
 binary and add Prizm policies, an isolated profile, the Prizm theme, and
-`prism-shield.xpi`. This is a **portable repack of Firefox ESR**, not a compiled
-custom fork and not a Chromium browser.
+`prism-shield.xpi`. The packaging step also changes Firefox's native application
+name, vendor, window identity, and bundled browser icon to Prizm. This is a
+**portable repack of Firefox ESR**, not a compiled custom fork and not Chromium.
 
 The bundled profile opens on Prizm's custom new-tab page, and the browser
 toolbar is styled with a visible Prizm identity badge, custom colors, and

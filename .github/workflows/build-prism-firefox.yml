@@ -88,6 +88,9 @@ jobs:
       - name: Package Prizm Shield extension (.xpi)
         run: python -m prism firefox --pack
 
+      - name: Generate Prizm browser icon
+        run: python tools/create_prizm_icon.py firefox-fork/dist/prizm-browser.ico
+
       - name: Ensure 7-Zip is available
         shell: pwsh
         run: |
@@ -102,6 +105,7 @@ jobs:
         run: |
           ./firefox-fork/package-prebuilt.ps1 -Download -Channel esr
           $Version = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
+          $IconPath = (Resolve-Path "firefox-fork/dist/prizm-browser.ico").Path
           Compress-Archive -Path "firefox-fork/dist/PrizmBrowser/*" -DestinationPath "prizm-browser-bundle.zip" -Force
           $BundlePath = (Resolve-Path "prizm-browser-bundle.zip").Path
           dotnet publish "firefox-fork/windows-launcher/PrizmLauncher.csproj" `
@@ -109,6 +113,7 @@ jobs:
             --runtime win-x64 `
             --self-contained true `
             "-p:PrizmBundlePath=$BundlePath" `
+            "-p:PrizmIconPath=$IconPath" `
             "-p:PrizmVersion=$Version" `
             --output "release-windows"
           if ($LASTEXITCODE -ne 0) { throw "Could not build the single-file Prizm executable." }

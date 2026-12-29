@@ -26,17 +26,19 @@ mkdir -p "$OUT_DIR"
 ARCHIVE="$(mktemp)"
 trap 'rm -f "$ARCHIVE"' EXIT
 tar -czf "$ARCHIVE" -C "$(dirname "$BUNDLE_DIR")" "$(basename "$BUNDLE_DIR")"
+BUNDLE_ID="$(sha256sum "$ARCHIVE" | cut -c1-16)"
 
 cat > "$OUT_FILE" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 VERSION="__PRIZM_VERSION__"
+BUNDLE_ID="__PRIZM_BUNDLE_ID__"
 OFFSET=000000000000
 
 SELF="$(readlink -f "$0")"
 PAYLOAD_START=$((10#$OFFSET + 1))
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-APP_ROOT="$DATA_HOME/abdelrahman-homelabs/prizm-browser/$VERSION"
+APP_ROOT="$DATA_HOME/abdelrahman-homelabs/prizm-browser/$VERSION-$BUNDLE_ID"
 BROWSER_DIR="$APP_ROOT/PrizmBrowser"
 
 if [[ ! -x "$BROWSER_DIR/firefox" ]]; then
@@ -56,13 +58,14 @@ fi
 exec "$BROWSER_DIR/launch-prizm.sh" "$@"
 STUB
 
-python3 - "$OUT_FILE" "$VERSION" <<'PY'
+python3 - "$OUT_FILE" "$VERSION" "$BUNDLE_ID" <<'PY'
 import pathlib
 import sys
 
 path = pathlib.Path(sys.argv[1])
 data = path.read_bytes()
 data = data.replace(b"__PRIZM_VERSION__", sys.argv[2].encode("ascii"), 1)
+data = data.replace(b"__PRIZM_BUNDLE_ID__", sys.argv[3].encode("ascii"), 1)
 path.write_bytes(data)
 PY
 

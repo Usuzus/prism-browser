@@ -65,10 +65,15 @@ def render_png() -> bytes:
 
 def main() -> None:
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: create_prizm_icon.py OUTPUT.ico")
+        raise SystemExit("Usage: create_prizm_icon.py OUTPUT.ico|OUTPUT.png")
     output = Path(sys.argv[1])
     output.parent.mkdir(parents=True, exist_ok=True)
     image = render_png()
+    if output.suffix.lower() == ".png":
+        output.write_bytes(image)
+        return
+    if output.suffix.lower() != ".ico":
+        raise SystemExit("Output file must end in .ico or .png")
     directory = struct.pack("<BBBBHHII", SIZE, SIZE, 0, 0, 1, 32, len(image), 22)
     output.write_bytes(struct.pack("<HHH", 0, 1, 1) + directory + image)
 

@@ -1,14 +1,23 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
+using System.Security.Cryptography;
 
 const string BundleResource = "PrizmBrowser.bundle.zip";
 
 try
 {
     var appVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
+    using var bundle = Assembly.GetExecutingAssembly().GetManifestResourceStream(BundleResource)
+        ?? throw new FileNotFoundException("The embedded Firefox bundle is missing.");
+    var bundleId = Convert.ToHexString(SHA256.HashData(bundle)).ToLowerInvariant()[..16];
     var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    var installDirectory = Path.Combine(localAppData, "Abdelrahman HomeLabs", "Prizm Browser", appVersion);
+    var installDirectory = Path.Combine(
+        localAppData,
+        "Abdelrahman HomeLabs",
+        "Prizm Browser",
+        $"{appVersion}-{bundleId}"
+    );
     var firefoxPath = Path.Combine(installDirectory, "firefox.exe");
 
     if (!File.Exists(firefoxPath))
