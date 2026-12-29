@@ -111,10 +111,13 @@ it. On Windows, run `prizm-browser-chromium-windows-x64.exe`.
 ## Firefox / Gecko Browser
 
 The standalone Gecko path uses real Firefox, not Chromium. The recommended
-cloud build is a portable Firefox ESR repack with Prizm's isolated profile,
-policies, theme, and Prizm Shield extension. Stock Firefox Release/Beta requires
-an AMO-signed XPI; ESR supports the bundled unsigned development XPI with the
-signature preference disabled. See [firefox-fork/README.md](firefox-fork/README.md)
-for the Linux/Windows commands, source-build mode, signing rules, and GitHub
-Actions artifact instructions. The release workflow produces one self-extracting
-Linux executable and one self-contained Windows `.exe` per release.
+cloud build is a portable Firefox ESR repack with Prizm's native application
+name/vendor/window identity and browser icons, plus an isolated profile,
+policies, theme, and Prizm Shield extension. It is not a separately compiled
+Firefox source fork, so internal Mozilla version/build strings may still say
+Firefox. Stock Firefox Release/Beta requires an AMO-signed XPI; ESR supports the
+bundled unsigned development XPI with the signature preference disabled. See
+[firefox-fork/README.md](firefox-fork/README.md) for Linux/Windows commands,
+source-build mode, signing rules, and GitHub Actions artifact instructions. The
+release workflow produces one self-extracting Linux executable and one
+self-contained Windows `.exe` per release.
