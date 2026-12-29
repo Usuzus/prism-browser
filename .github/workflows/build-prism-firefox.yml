@@ -58,50 +58,50 @@ jobs:
 
       - name: Compile Firefox source (slice 1 of 6)
         if: inputs.mode == 'source-fork'
-        timeout-minutes: 45
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
+          PRIZM_BUILD_SLICE_SECONDS: "2400"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 2 of 6)
         if: inputs.mode == 'source-fork'
-        timeout-minutes: 45
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
+          PRIZM_BUILD_SLICE_SECONDS: "2400"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 3 of 6)
         if: inputs.mode == 'source-fork'
-        timeout-minutes: 45
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
+          PRIZM_BUILD_SLICE_SECONDS: "2400"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 4 of 6)
         if: inputs.mode == 'source-fork'
-        timeout-minutes: 45
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
+          PRIZM_BUILD_SLICE_SECONDS: "2400"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 5 of 6)
         if: inputs.mode == 'source-fork'
-        timeout-minutes: 45
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
+          PRIZM_BUILD_SLICE_SECONDS: "2400"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Compile Firefox source (slice 6 of 6)
         if: inputs.mode == 'source-fork'
-        timeout-minutes: 45
         env:
           PRISM_BUILD_JOBS: "2"
           CARGO_BUILD_JOBS: "2"
+          PRIZM_BUILD_SLICE_SECONDS: "2400"
         run: ./firefox-fork/build-chunk.sh "$RUNNER_TEMP/prizm-gecko-build-complete"
 
       - name: Package compiled Prizm Firefox source fork

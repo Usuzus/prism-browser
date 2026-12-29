@@ -281,6 +281,14 @@ class TestFirefoxEdition(unittest.TestCase):
             )
             self.assertTrue(marker.is_file())
 
+    def test_source_workflow_uses_job_limit_and_internal_compile_slices(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        workflow = (repo / ".github" / "workflows" / "build-prism-firefox.yml").read_text(encoding="utf-8")
+        compile_section = workflow.split("Package compiled Prizm Firefox source fork", 1)[0]
+        self.assertIn("timeout-minutes: 360", workflow)
+        self.assertNotIn("timeout-minutes: 45", compile_section)
+        self.assertEqual(compile_section.count("PRIZM_BUILD_SLICE_SECONDS: \"2400\""), 6)
+
     def test_source_fork_contains_compiled_prizm_branding_assets(self) -> None:
         repo = Path(__file__).resolve().parents[1]
         branding = repo / "firefox-fork" / "branding" / "prism"
