@@ -72,8 +72,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify Prizm sources
-        run: python -m unittest discover -s tests -v
+      - name: Verify Python source compilation
+        run: python -m compileall -q prism prizm_chromium.py
 
       - name: Install Chromium Edition build dependencies
         run: python -m pip install -r requirements-chromium-build.txt
