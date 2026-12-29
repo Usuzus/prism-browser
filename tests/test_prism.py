@@ -188,6 +188,17 @@ class TestChromiumEdition(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Chromium WebEngine backend:", result.stdout)
 
+    def test_frozen_chromium_entrypoint_exposes_runtime_check(self) -> None:
+        entrypoint = Path(__file__).resolve().parents[1] / "prizm_chromium.py"
+        result = subprocess.run(
+            [sys.executable, str(entrypoint), "--check"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertIn("Chromium WebEngine backend:", result.stdout)
+        self.assertIn(result.returncode, (0, 1))
+
 
 class TestFetcherAndEngine(unittest.TestCase):
     def test_resolve_input_and_engine_demo(self) -> None:

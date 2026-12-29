@@ -3,7 +3,9 @@
 **Prizm Browser** is an independent browser project by **Abdelrahman HomeLabs**,
 with Firefox/Gecko and Chromium editions, its own browser UI, and privacy tools.
 
-A zero-dependency, multi-mode browser suite written in pure Python 3 + vanilla HTML/CSS/JS that brings together **all four browser experiences** and **every major browser feature** on top of one shared core.
+The core is a zero-dependency, multi-mode browser suite written in pure Python 3
+and vanilla HTML/CSS/JS. The optional Chromium Edition embeds Qt WebEngine for
+full modern web rendering.
 
 ## What's Included
 
@@ -98,6 +100,11 @@ python3 -m prism chromium --check
 
 This edition requires a graphical desktop session and uses the same profile and
 Prizm Shield settings as the other desktop modes.
+Standalone Linux and Windows Chromium executables are published with the
+[Prizm Browser 1.0.0 release](https://github.com/Usuzus/prism-browser/releases/tag/v1.0.0).
+They bundle the Chromium engine and do not require a separate Python install.
+The Linux executable still requires a graphical session and the host's normal
+Qt/X11 or Wayland runtime libraries.
 
 ## Firefox / Gecko Browser
 
