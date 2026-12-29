@@ -232,12 +232,19 @@ class TestFetcherAndEngine(unittest.TestCase):
                 manifest = json.loads(zf.read("manifest.json"))
                 self.assertEqual(manifest["name"], "Prizm Browser Companion & Shield")
                 self.assertEqual(manifest["browser_specific_settings"]["gecko"]["id"], EXTENSION_ID)
+                newtab = zf.read("newtab.html").decode("utf-8")
+                self.assertIn("PRIZM", newtab)
+                self.assertIn("Powered by Gecko", newtab)
 
             prof = prepare_profile(Path(tmp) / "ff-profile")
             self.assertTrue((prof / "user.js").is_file())
             self.assertTrue((prof / "chrome" / "userChrome.css").is_file())
             self.assertTrue((prof / "chrome" / "userContent.css").is_file())
             self.assertTrue((prof / "extensions" / f"{EXTENSION_ID}.xpi").is_file())
+            profile_prefs = (prof / "user.js").read_text(encoding="utf-8")
+            self.assertIn('user_pref("browser.startup.homepage", "about:newtab");', profile_prefs)
+            chrome_css = (prof / "chrome" / "userChrome.css").read_text(encoding="utf-8")
+            self.assertIn('content: "◈  PRIZM";', chrome_css)
 
     @unittest.skipUnless(os.name == "posix", "Linux self-extracting launcher test")
     def test_single_file_linux_launcher_extracts_and_launches(self) -> None:

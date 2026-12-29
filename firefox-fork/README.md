@@ -10,6 +10,11 @@ binary and add Prizm policies, an isolated profile, the Prizm theme, and
 `prism-shield.xpi`. This is a **portable repack of Firefox ESR**, not a compiled
 custom fork and not a Chromium browser.
 
+The bundled profile opens on Prizm's custom new-tab page, and the browser
+toolbar is styled with a visible Prizm identity badge, custom colors, and
+rounded tabs/address bar. Gecko remains the browser engine; this is a visual
+rebrand of Firefox ESR, not a separately implemented browser interface.
+
 ```bash
 # From the repository root on Linux/WSL
 python3 -m prism firefox --pack

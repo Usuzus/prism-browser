@@ -2,24 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>New Tab — Prizm</title>
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="Prizm Browser by Abdelrahman HomeLabs" />
+  <title>Prizm Browser — New Tab</title>
   <link rel="stylesheet" href="newtab.css" />
 </head>
 <body class="bg-aurora">
   <main class="wrap">
-    <div id="clock" class="clock">00:00</div>
-    <div class="greeting">Prizm · Abdelrahman HomeLabs · Powered by Mozilla Firefox (Gecko)</div>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">◈</div>
+      <div class="brand-name">PRIZM</div>
+      <div class="brand-byline">ABDELRAHMAN HOMELABS</div>
+    </div>
+    <div id="clock" class="clock" aria-label="Current time">00:00</div>
+    <div class="greeting">A clearer view of the web.</div>
 
-    <form id="search-form" class="search-box">
+    <form id="search-form" class="search-box" role="search">
       <span class="search-logo">◈</span>
-      <input id="search-input" type="text" placeholder="Search the web or enter URL..." autofocus />
+      <input id="search-input" type="text" placeholder="Search the web or enter an address" aria-label="Search the web or enter an address" autofocus />
       <button type="submit">Go</button>
     </form>
 
     <div class="stats">
       <span class="pill">🛡 Blocked <strong id="blocked-total">0</strong></span>
       <span class="pill">Rules <strong id="rule-count">0</strong></span>
-      <span class="pill">Engine <strong>Gecko (Firefox)</strong></span>
+      <span class="pill">Built on <strong>Gecko</strong></span>
     </div>
 
     <div id="shortcuts" class="grid"></div>
@@ -30,6 +37,7 @@
       <button class="bg-btn" data-bg="sunset">Sunset</button>
       <button class="bg-btn" data-bg="forest">Forest</button>
     </div>
+    <div class="attribution">Prizm Browser <span aria-hidden="true">·</span> Powered by Gecko</div>
   </main>
   <script src="newtab.js"></script>
 </body>

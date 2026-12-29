@@ -38,7 +38,7 @@ user_pref("browser.toolbars.bookmarks.visibility", "always");
 user_pref("browser.aboutConfig.showWarning", false);
 user_pref("browser.shell.checkDefaultBrowser", false);
 user_pref("browser.startup.page", 1);
-user_pref("browser.startup.homepage", "https://www.google.com");
+user_pref("browser.startup.homepage", "about:newtab");
 
 // ESR, Nightly, Developer Edition, and explicitly unbranded builds may allow
 // unsigned development extensions. Stock Release/Beta Firefox requires an

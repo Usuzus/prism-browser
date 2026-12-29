@@ -28,11 +28,29 @@
 #navigator-toolbox {
   background-color: var(--prism-bg) !important;
   border-bottom: 1px solid var(--prism-border) !important;
+  box-shadow: 0 1px 0 rgba(99, 102, 241, 0.14) !important;
 }
 
 #TabsToolbar {
   background-color: var(--prism-bg) !important;
   padding-top: 4px !important;
+}
+
+#TabsToolbar::before {
+  content: "◈  PRIZM";
+  display: flex;
+  flex: 0 0 92px;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 4px 8px 4px 10px;
+  border: 1px solid var(--prism-border);
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(14, 165, 233, 0.1));
+  color: var(--prism-text);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
 }
 
 .tabbrowser-tab .tab-background {
@@ -62,6 +80,11 @@
   box-shadow: none !important;
 }
 
+#nav-bar toolbarbutton,
+#nav-bar toolbaritem {
+  border-radius: 8px !important;
+}
+
 #urlbar-background {
   background-color: var(--prism-input) !important;
   border: 1px solid var(--prism-border) !important;
@@ -74,15 +97,27 @@
   box-shadow: 0 0 0 2px var(--prism-accent-soft) !important;
 }
 
+#urlbar[open="true"] > #urlbar-background {
+  border-color: var(--prism-accent) !important;
+}
+
 #urlbar-input {
   color: var(--prism-text) !important;
   font-size: 13.5px !important;
+}
+
+.urlbarView,
+.panel-arrowcontent {
+  background-color: var(--prism-bar) !important;
+  border-color: var(--prism-border) !important;
+  color: var(--prism-text) !important;
 }
 
 #PersonalToolbar {
   background-color: var(--prism-bar) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.04) !important;
   padding-block: 2px !important;
+  color: var(--prism-muted) !important;
 }
 
 .bookmark-item {
