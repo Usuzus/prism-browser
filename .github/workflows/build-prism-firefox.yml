@@ -52,6 +52,8 @@ jobs:
         if: inputs.mode == 'source-fork'
         env:
           PRISM_FF_BRANCH: ${{ inputs.branch }}
+          PRISM_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "2"
         run: |
           chmod +x firefox-fork/build.sh firefox-fork/build-single-linux.sh
           ./firefox-fork/build.sh
