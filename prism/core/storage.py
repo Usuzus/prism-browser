@@ -27,7 +27,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "default_render_mode": "proxy",
     "font_size": 15,
     "downloads_dir": str(DEFAULT_DATA_DIR / "downloads"),
-    "user_agent": "PrizmBrowser/1.0 (Custom Engine; Python)",
+    "user_agent": "PrizmBrowser/1.1.0",
 }
 
 DEFAULT_SHORTCUTS: list[dict[str, str]] = [

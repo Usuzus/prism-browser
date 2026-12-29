@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify Prizm sources
+        run: python -m unittest discover -s tests -v
+
       - name: Install Linux Qt runtime libraries
         run: |
           sudo apt-get update
@@ -45,6 +48,7 @@ jobs:
             prizm_chromium.py
           mv dist/prizm-browser-chromium-linux-x64 dist/prizm-browser-chromium-linux-x64.run
           chmod +x dist/prizm-browser-chromium-linux-x64.run
+          dist/prizm-browser-chromium-linux-x64.run --version
           dist/prizm-browser-chromium-linux-x64.run --check
           QTWEBENGINE_DISABLE_SANDBOX=1 QT_QPA_PLATFORM=offscreen \
             dist/prizm-browser-chromium-linux-x64.run --smoke
@@ -68,6 +72,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify Prizm sources
+        run: python -m unittest discover -s tests -v
+
       - name: Install Chromium Edition build dependencies
         run: python -m pip install -r requirements-chromium-build.txt
 
@@ -83,6 +90,8 @@ jobs:
             --collect-all PyQt6.QtWebEngineWidgets `
             prizm_chromium.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed." }
+          & dist/prizm-browser-chromium-windows-x64.exe --version
+          if ($LASTEXITCODE -ne 0) { throw "The frozen Chromium version check failed." }
           & dist/prizm-browser-chromium-windows-x64.exe --check
           if ($LASTEXITCODE -ne 0) { throw "The frozen Chromium runtime check failed." }
 

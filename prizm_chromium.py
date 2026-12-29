@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from prism import __version__
 from prism.desktop import chromium_webengine_backend, run_chromium
 
 
@@ -23,6 +24,7 @@ def smoke_test() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="Prizm Browser Chromium Edition")
     parser.add_argument("url", nargs="?", default="prism://newtab")
+    parser.add_argument("--version", action="version", version=f"Prizm Browser {__version__} Chromium Edition")
     parser.add_argument("--check", action="store_true", help="Check that the embedded Chromium runtime is available")
     parser.add_argument("--smoke", action="store_true", help="Load a local page in the embedded Chromium engine")
     args = parser.parse_args()

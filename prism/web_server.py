@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from prism import __version__
 from prism.core.blocker import AdBlocker
 from prism.core.fetcher import Fetcher, resolve_input
 from prism.core.storage import ProfileStore
@@ -202,7 +203,7 @@ def _make_handler(ctx: PrismAppContext) -> type[BaseHTTPRequestHandler]:
 
             # ── API Routes ────────────────────────────────────────────────
             if path == "/api/health":
-                return self._send_json({"ok": True, "app": "Prizm Browser", "version": "1.0.0"})
+                return self._send_json({"ok": True, "app": "Prizm Browser", "version": __version__})
 
             if path == "/api/bootstrap":
                 return self._send_json(

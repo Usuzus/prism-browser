@@ -12,6 +12,7 @@ import unittest
 import urllib.request
 from pathlib import Path
 
+from prism import __version__
 from prism.core.blocker import AdBlocker
 from prism.core.css_engine import build_style_tree, compute_specificity, matches_selector, parse_color, parse_css
 from prism.core.fetcher import Fetcher, resolve_input
@@ -19,7 +20,7 @@ from prism.core.html_parser import parse_html
 from prism.core.layout import compute_layout
 from prism.core.painter import build_display_list, render_svg, render_text
 from prism.core.storage import ProfileStore
-from prism.desktop import detect_backend
+from prism.desktop import _newtab_html, detect_backend
 from prism.engine import PrismEngine
 from prism.tui import dump_page
 from prism.web_server import create_server, rewrite_html_for_proxy
@@ -187,9 +188,23 @@ class TestChromiumEdition(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Chromium WebEngine backend:", result.stdout)
+        version = subprocess.run(
+            [sys.executable, "-m", "prism", "--version"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn(__version__, version.stdout)
 
     def test_frozen_chromium_entrypoint_exposes_runtime_check(self) -> None:
         entrypoint = Path(__file__).resolve().parents[1] / "prizm_chromium.py"
+        version = subprocess.run(
+            [sys.executable, str(entrypoint), "--version"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn(f"Prizm Browser {__version__} Chromium Edition", version.stdout)
         result = subprocess.run(
             [sys.executable, str(entrypoint), "--check"],
             capture_output=True,
@@ -198,6 +213,42 @@ class TestChromiumEdition(unittest.TestCase):
         )
         self.assertIn("Chromium WebEngine backend:", result.stdout)
         self.assertIn(result.returncode, (0, 1))
+
+    def test_chromium_newtab_is_branded_configurable_and_escapes_shortcut_content(self) -> None:
+        store = ProfileStore(incognito=True)
+        blocker = AdBlocker(store)
+        store.update_settings({"search_engine": "https://search.example/?q={query}", "show_clock": False})
+        store.add_shortcut('<script>alert("x")</script>', "https://example.com", "<img>", "#112233")
+        store.add_shortcut("Unsafe color", "https://evil.example", "x", "red")
+        page = _newtab_html(store, blocker, dark=True, incognito=False)
+        self.assertIn("Chromium edition", page)
+        self.assertIn("https://search.example/?q={query}", page)
+        self.assertIn("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;", page)
+        self.assertIn("&lt;img&gt;", page)
+        self.assertIn("--shortcut-color:#112233", page)
+        self.assertNotIn("<script>alert", page)
+        self.assertNotIn("https://evil.example", page)
+        self.assertIn("textContent=false?", page)
+        store.close()
+
+    def test_chromium_private_profile_keeps_history_and_block_logs_ephemeral(self) -> None:
+        regular = ProfileStore(db_path=":memory:")
+        private = ProfileStore(incognito=True, seed_from=regular)
+        private_blocker = AdBlocker(private)
+        private.record_history("Private page", "https://private.example", mode="chromium")
+        self.assertTrue(
+            private_blocker.should_block(
+                "https://doubleclick.net/ad.js",
+                page_host="private.example",
+                record=True,
+            ).blocked
+        )
+        self.assertEqual(regular.stats()["history_count"], 0)
+        self.assertEqual(regular.stats()["blocked_count"], 0)
+        self.assertEqual(private.stats()["history_count"], 1)
+        self.assertEqual(private.stats()["blocked_count"], 1)
+        private.close()
+        regular.close()
 
     def test_windows_icon_generator_writes_a_valid_icon_container(self) -> None:
         generator = Path(__file__).resolve().parents[1] / "tools" / "create_prizm_icon.py"
@@ -498,6 +549,7 @@ class TestWebServerAPI(unittest.TestCase):
                 health = json.loads(urllib.request.urlopen(f"{base}/api/health").read())
                 self.assertTrue(health["ok"])
                 self.assertEqual(health["app"], "Prizm Browser")
+                self.assertEqual(health["version"], __version__)
                 boot = json.loads(urllib.request.urlopen(f"{base}/api/bootstrap").read())
                 self.assertIn("settings", boot)
 

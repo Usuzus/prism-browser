@@ -87,9 +87,27 @@ python3 -m unittest discover -s tests -v
 ## Chromium Edition
 
 The Chromium Edition is Prizm's own desktop browser interface rendered by the
-embedded Chromium engine in Qt WebEngine. It has Prizm tabs, address bar,
-bookmarks, downloads, incognito profiles, and Shield; it does not open the stock
-Chrome or Firefox UI. Install the optional desktop dependencies and launch it:
+embedded Chromium engine in Qt WebEngine. It does not open the stock Chrome or
+Firefox UI. Version 1.1 refreshes the browser chrome and new-tab experience and
+adds richer browser controls:
+
+- Search and address suggestions from bookmarks and history; configurable
+  search, home page, downloads folder, appearance, and privacy settings
+- Pinned, duplicated, private, and recently closed tabs, plus popup links in
+  new tabs
+- In-page find, per-tab zoom, fullscreen, DevTools, and browser keyboard
+  shortcuts
+- Searchable bookmarks and history, download progress and file management,
+  connection details, and per-site Shield allowlisting
+- One-step clearing of history, cookies, cache, and Shield activity
+- A polished Prizm start page with live clock, shortcuts, privacy stats, and
+  integrated search
+
+Incognito tabs use a separate off-the-record Chromium profile and private
+in-memory Shield logs; they do not add browsing or download history to the
+persistent profile. Files explicitly downloaded in a private tab are still
+saved to the configured downloads folder. Install the optional desktop
+dependencies and launch it:
 
 ```bash
 python3 -m pip install -r requirements-desktop.txt
@@ -98,10 +116,12 @@ python3 -m prism chromium https://example.com
 python3 -m prism chromium --check
 ```
 
-This edition requires a graphical desktop session and uses the same profile and
-Prizm Shield settings as the other desktop modes.
-Standalone Linux and Windows Chromium executables are published with the
-[Prizm Browser 1.0.0 release](https://github.com/Usuzus/prism-browser/releases/tag/v1.0.0).
+This edition requires a graphical desktop session and uses a persistent
+Chromium profile with Prizm Shield settings. Standalone Linux and Windows
+Chromium executables are published with
+[Prizm Browser 1.1](https://github.com/Usuzus/prism-browser/releases/tag/v1.1.0).
+The 1.1 release focuses on Chromium; the earlier Firefox/Gecko downloads remain
+available in [Prizm Browser 1.0.0](https://github.com/Usuzus/prism-browser/releases/tag/v1.0.0).
 They bundle the Chromium engine and do not require a separate Python install.
 The Linux executable still requires a graphical session and the host's normal
 Qt/X11 or Wayland runtime libraries.
