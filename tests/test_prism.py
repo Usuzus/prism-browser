@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -174,6 +175,18 @@ class TestBlockerAndStorage(unittest.TestCase):
         blocker.reload()
         self.assertFalse(blocker.should_block("https://doubleclick.net/ad.js", page_host="news.example").blocked)
         store.close()
+
+
+class TestChromiumEdition(unittest.TestCase):
+    def test_chromium_check_command_reports_webengine_backend(self) -> None:
+        result = subprocess.run(
+            [sys.executable, "-m", "prism", "chromium", "--check"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Chromium WebEngine backend:", result.stdout)
 
 
 class TestFetcherAndEngine(unittest.TestCase):

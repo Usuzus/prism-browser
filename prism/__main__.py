@@ -34,6 +34,15 @@ def _cmd_desktop(args: argparse.Namespace) -> None:
     run_desktop(start_url=args.url, port=args.port)
 
 
+def _cmd_chromium(args: argparse.Namespace) -> None:
+    from prism.desktop import chromium_webengine_backend, run_chromium
+
+    if args.check:
+        print(f"Chromium WebEngine backend: {chromium_webengine_backend() or 'not installed'}")
+        return
+    raise SystemExit(run_chromium(args.url))
+
+
 def _cmd_firefox(args: argparse.Namespace) -> None:
     from prism.firefox_launcher import find_firefox, package_extension, run_firefox
 
@@ -109,7 +118,7 @@ def _cmd_engine(args: argparse.Namespace) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="prism",
-        description="Prizm Browser by Abdelrahman HomeLabs — Gecko browser UI, Desktop Launcher, Terminal TUI, and Engine",
+        description="Prizm Browser by Abdelrahman HomeLabs — Firefox/Gecko and Chromium editions, Web UI, TUI, and Engine",
     )
     parser.add_argument("--version", action="version", version=f"Prizm Browser {__version__}")
     sub = parser.add_subparsers(dest="command")
@@ -134,6 +143,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_desk.add_argument("--port", type=int, default=8765, help="Port for app-window mode")
     p_desk.add_argument("--check", action="store_true", help="Print detected backend and exit")
     p_desk.set_defaults(func=_cmd_desktop)
+
+    p_chromium = sub.add_parser("chromium", help="Launch the fully branded Chromium/WebEngine edition")
+    p_chromium.add_argument("url", nargs="?", default="prism://newtab", help="Initial URL")
+    p_chromium.add_argument("--check", action="store_true", help="Check for the embedded Chromium WebEngine")
+    p_chromium.set_defaults(func=_cmd_chromium)
 
     p_ff = sub.add_parser("firefox", help="Launch Prizm on the real Firefox (Gecko) engine")
     p_ff.add_argument("url", nargs="?", default="https://www.google.com", help="Initial URL")

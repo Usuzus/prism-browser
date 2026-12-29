@@ -1,7 +1,7 @@
 # Prizm Browser
 
 **Prizm Browser** is an independent browser project by **Abdelrahman HomeLabs**,
-built around Mozilla Firefox ESR and Gecko, with its own browser UI and privacy tools.
+with Firefox/Gecko and Chromium editions, its own browser UI, and privacy tools.
 
 A zero-dependency, multi-mode browser suite written in pure Python 3 + vanilla HTML/CSS/JS that brings together **all four browser experiences** and **every major browser feature** on top of one shared core.
 
@@ -42,6 +42,10 @@ python3 -m prism web --port 8765
 # Launch Prizm in your installed Firefox (the real Gecko browser engine)
 python3 -m prism firefox
 
+# Launch the fully branded Chromium/WebEngine edition
+python3 -m pip install -r requirements-desktop.txt
+python3 -m prism chromium
+
 # Build a portable Firefox ESR bundle
 python3 -m prism firefox --pack
 ./firefox-fork/package-prebuilt.sh --download --channel esr
@@ -77,6 +81,23 @@ python3 -m prism desktop
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Chromium Edition
+
+The Chromium Edition is Prizm's own desktop browser interface rendered by the
+embedded Chromium engine in Qt WebEngine. It has Prizm tabs, address bar,
+bookmarks, downloads, incognito profiles, and Shield; it does not open the stock
+Chrome or Firefox UI. Install the optional desktop dependencies and launch it:
+
+```bash
+python3 -m pip install -r requirements-desktop.txt
+python3 -m prism chromium
+python3 -m prism chromium https://example.com
+python3 -m prism chromium --check
+```
+
+This edition requires a graphical desktop session and uses the same profile and
+Prizm Shield settings as the other desktop modes.
 
 ## Firefox / Gecko Browser
 

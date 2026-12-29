@@ -28,6 +28,17 @@ def _binary_works(bin_name: str) -> bool:
         return False
 
 
+def chromium_webengine_backend() -> str | None:
+    """Return the installed Qt binding that provides the embedded Chromium engine."""
+    for package in ("PyQt6", "PySide6"):
+        try:
+            __import__(f"{package}.QtWebEngineWidgets")
+        except (ImportError, OSError):
+            continue
+        return package
+    return None
+
+
 def detect_backend() -> str:
     """Detect the best available desktop GUI backend on this machine."""
     has_display = bool(
@@ -162,7 +173,7 @@ def _newtab_html(store: ProfileStore, blocker: AdBlocker, dark: bool, incognito:
 </body></html>"""
 
 
-def _launch_qt(start_url: str = "prism://newtab") -> None:
+def _launch_qt(start_url: str = "prism://newtab", window_title: str = "Prizm Browser") -> None:
     """Launch a full native Chromium/WebEngine desktop browser with tabs, incognito, Shield, and DevTools."""
     try:
         from PyQt6.QtCore import QSize, QUrl, Qt
@@ -208,7 +219,7 @@ def _launch_qt(start_url: str = "prism://newtab") -> None:
     downloads_dir.mkdir(parents=True, exist_ok=True)
 
     app = QApplication(sys.argv)
-    app.setApplicationName("Prizm Browser")
+    app.setApplicationName(window_title)
 
     class PrismInterceptor(QWebEngineUrlRequestInterceptor):
         def interceptRequest(self, info) -> None:  # noqa: N802
@@ -226,7 +237,7 @@ def _launch_qt(start_url: str = "prism://newtab") -> None:
     incognito_profile.setUrlRequestInterceptor(interceptor)
 
     win = QMainWindow()
-    win.setWindowTitle("Prizm Browser")
+    win.setWindowTitle(window_title)
     win.resize(1280, 860)
 
     tabs = QTabWidget()
@@ -660,3 +671,23 @@ def run_desktop(start_url: str = "prism://newtab", port: int = 8765) -> None:
         print("  pip install -r requirements-desktop.txt")
         print("  python3 -m prism desktop")
         print("(Works natively on Windows PowerShell/CMD and on Linux/WSL with a display.)")
+
+
+def run_chromium(start_url: str = "prism://newtab") -> int:
+    """Launch the custom Prizm desktop browser with Qt's embedded Chromium engine."""
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY") or sys.platform in {"darwin", "win32"}):
+        print("Prizm Chromium Edition requires a graphical desktop session.", file=sys.stderr)
+        return 1
+
+    backend = chromium_webengine_backend()
+    if not backend:
+        print(
+            "Prizm Chromium Edition needs PyQt6-WebEngine or PySide6 with QtWebEngine. "
+            "Install the optional browser dependencies with: "
+            "python3 -m pip install -r requirements-desktop.txt",
+            file=sys.stderr,
+        )
+        return 1
+
+    _launch_qt(start_url, window_title="Prizm Browser — Chromium Edition")
+    return 0
