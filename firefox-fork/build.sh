@@ -114,10 +114,28 @@ fi
 
 # 2. Apply Prizm branding without deleting an existing source directory.
 BRAND_DST="$SRC_DIR/browser/branding/prism"
-mkdir -p "$BRAND_DST/locales/en-US"
+mkdir -p "$BRAND_DST/locales/en-US" "$BRAND_DST/content"
 cp -r "$SRC_DIR/browser/branding/unofficial/." "$BRAND_DST/"
 cp -f "$SCRIPT_DIR/branding/prism/configure.sh" "$BRAND_DST/configure.sh"
 cp -f "$SCRIPT_DIR/branding/prism/locales/en-US/brand.ftl" "$BRAND_DST/locales/en-US/brand.ftl"
+cp -f "$SCRIPT_DIR/branding/prism/locales/en-US/brand.properties" "$BRAND_DST/locales/en-US/brand.properties"
+cp -f "$SCRIPT_DIR/branding/prism/content/"* "$BRAND_DST/content/"
+for size in 16 22 24 32 48 64 128 256; do
+  python3 "$REPO_ROOT/tools/create_prizm_icon.py" "$BRAND_DST/default${size}.png" "$size"
+done
+for size in 1 2; do
+  DIMENSION=$((128 * size))
+  SUFFIX=""
+  [[ "$size" -eq 2 ]] && SUFFIX="@2x"
+  python3 "$REPO_ROOT/tools/create_prizm_icon.py" \
+    "$BRAND_DST/content/about-logo${SUFFIX}.png" "$DIMENSION"
+  python3 "$REPO_ROOT/tools/create_prizm_icon.py" \
+    "$BRAND_DST/content/about-logo-private${SUFFIX}.png" "$DIMENSION"
+done
+python3 "$REPO_ROOT/tools/create_prizm_icon.py" "$BRAND_DST/content/about.png" 256
+python3 "$REPO_ROOT/tools/create_prizm_icon.py" "$BRAND_DST/firefox.ico"
+cp -f "$BRAND_DST/firefox.ico" "$BRAND_DST/firefox64.ico"
+cp -f "$BRAND_DST/firefox.ico" "$BRAND_DST/document.ico"
 
 # 3. Install mozconfig and explicit extension/signing settings.
 cp -f "$SCRIPT_DIR/mozconfig" "$SRC_DIR/mozconfig"

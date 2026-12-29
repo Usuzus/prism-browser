@@ -51,16 +51,18 @@ chmod +x prizm-browser-linux-x64.run
 ./prizm-browser-linux-x64.run
 ```
 
-## 2. Firefox source build / artifact build (Linux/WSL)
+## 2. Compiled Prizm Firefox source fork (Linux/WSL)
 
-`build.sh` clones `mozilla-firefox/firefox`, overlays Prizm branding, and runs
-`mach build` and `mach package`. The default source branch is `esr153`.
+`build.sh` clones `mozilla-firefox/firefox`, overlays Prizm native product
+metadata, Fluent strings, application icons, and About-page artwork, then runs
+Mozilla's full bootstrap, `mach build`, and `mach package`. This compiles Gecko
+from source; it is not the portable binary repack described above.
 
 ```bash
-# Full Gecko build; requires a large disk and toolchain
+# Full Gecko source build; requires substantial free disk space and memory
 ./firefox-fork/build.sh
 
-# Artifact build for JS/HTML/CSS and branding changes
+# Faster artifact build (does not compile Gecko)
 PRISM_FF_BRANCH=esr153 ./firefox-fork/build.sh --artifact
 ```
 
@@ -76,7 +78,11 @@ applied local patches are skipped. To build another Firefox branch without
 changing the existing checkout, set `PRISM_FF_SRC` to a separate path.
 
 A fully compiled custom **Windows** fork is not implemented by the current
-workflow. The Windows GitHub artifact is the portable ESR zip described above.
+workflow. Selecting `source-fork` in GitHub Actions compiles and publishes the
+Linux executable from Firefox source; its Windows job remains a Prizm-branded
+portable ESR repack. Select `prebuilt` only when portable repacks are desired
+for both platforms. Full Linux source builds need more disk space than the
+artifact or prebuilt modes and may exceed standard hosted-runner limits.
 
 ## Unsigned `prism-shield.xpi`: release vs ESR vs fork
 
@@ -107,6 +113,8 @@ accepted only for ESR/Nightly builds or with the explicit override above.
 
 Open **Actions → Build Prizm Browser (Firefox/Gecko Fork) → Run workflow**:
 
+- `mode: source-fork` compiles Firefox source on Linux; Windows remains a
+  portable ESR repack.
 - `mode: prebuilt` builds portable ESR bundles for Linux and Windows.
 - `mode: artifact` builds the Linux source/artifact fork; the Windows job still
   builds the portable ESR zip.

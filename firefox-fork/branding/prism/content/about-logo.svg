@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="prizm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset=".55" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="#0f1320"/>
+  <path d="M64 18 108 64 64 110 20 64Z" fill="url(#prizm)"/>
+  <path d="m64 38 25 26-25 26-25-26Z" fill="#0f1320" fill-opacity=".28"/>
+</svg>

@@ -4,15 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "prebuilt = portable ESR on Linux + Windows; artifact = Linux Firefox source build (Windows remains portable ESR)"
+        description: "source-fork = compile Firefox on Linux; artifact = Linux artifact build; prebuilt = portable ESR on both platforms"
         required: true
-        default: "prebuilt"
+        default: "source-fork"
         type: choice
         options:
+          - source-fork
           - prebuilt
           - artifact
       branch:
-        description: "Firefox source branch for Linux artifact mode (ESR or Nightly recommended)"
+        description: "Firefox source branch for Linux source-fork/artifact modes (ESR recommended)"
         required: false
         default: "esr153"
         type: string
@@ -23,7 +24,7 @@ permissions:
 jobs:
   build-linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - name: Checkout Prizm Browser
         uses: actions/checkout@v4
@@ -38,6 +39,26 @@ jobs:
 
       - name: Package Prizm Shield extension (.xpi)
         run: python3 -m prism firefox --pack
+
+      - name: Free disk space for a full Gecko build
+        if: inputs.mode == 'source-fork'
+        run: |
+          for path in /usr/local/lib/android/sdk /usr/share/swift /usr/local/share/powershell; do
+            if [[ -d "$path" ]]; then sudo rm -rf "$path"; fi
+          done
+          df -h /
+
+      - name: Compile Prizm Firefox source fork (Linux x64)
+        if: inputs.mode == 'source-fork'
+        env:
+          PRISM_FF_BRANCH: ${{ inputs.branch }}
+        run: |
+          chmod +x firefox-fork/build.sh firefox-fork/build-single-linux.sh
+          ./firefox-fork/build.sh
+          VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          ./firefox-fork/build-single-linux.sh \
+            firefox-fork/firefox-source/obj-prism/dist/bin \
+            "$VERSION" prizm-browser-linux-x64.run
 
       - name: Build Portable Prizm ESR Bundle (Linux x64)
         if: inputs.mode == 'prebuilt'
@@ -100,7 +121,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Could not install 7-Zip" }
           }
 
-      - name: Build Single-File Prizm Executable (Windows x64)
+      - name: Build Prizm Firefox ESR repack (Windows x64)
         shell: pwsh
         run: |
           ./firefox-fork/package-prebuilt.ps1 -Download -Channel esr

@@ -211,6 +211,34 @@ class TestChromiumEdition(unittest.TestCase):
 
 
 class TestFirefoxEdition(unittest.TestCase):
+    def test_source_fork_contains_compiled_prizm_branding_assets(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        branding = repo / "firefox-fork" / "branding" / "prism"
+        brand_strings = (branding / "locales" / "en-US" / "brand.ftl").read_text(encoding="utf-8")
+        legacy_brand_strings = (branding / "locales" / "en-US" / "brand.properties").read_text(encoding="utf-8")
+        configure = (branding / "configure.sh").read_text(encoding="utf-8")
+        build_script = (repo / "firefox-fork" / "build.sh").read_text(encoding="utf-8")
+        for path in ("content/about-logo.svg", "content/about-wordmark.svg", "content/firefox-wordmark.svg"):
+            self.assertTrue((branding / path).is_file(), path)
+        self.assertIn("-brand-full-name = Prizm Browser", brand_strings)
+        self.assertIn("-vendor-short-name = Abdelrahman HomeLabs", brand_strings)
+        self.assertIn("brandFullName=Prizm Browser", legacy_brand_strings)
+        self.assertIn('MOZ_APP_DISPLAYNAME="Prizm Browser"', configure)
+        self.assertIn("mach build", build_script)
+        self.assertIn("default${size}.png", build_script)
+
+    def test_prizm_png_generator_supports_native_firefox_icon_sizes(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        generator = repo / "tools" / "create_prizm_icon.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            for size in (16, 32, 64, 128, 256):
+                icon = Path(tmp) / f"prizm-{size}.png"
+                subprocess.run([sys.executable, str(generator), str(icon), str(size)], check=True)
+                png = icon.read_bytes()
+                self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual(int.from_bytes(png[16:20], "big"), size)
+                self.assertEqual(int.from_bytes(png[20:24], "big"), size)
+
     def test_portable_bundle_branding_sets_native_identity_and_icon(self) -> None:
         repo = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
